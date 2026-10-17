@@ -52,6 +52,10 @@ void httpExtParseRequestHeaderField(HttpConnection *connection, const char *name
     {
         strSafeCopy(connection->request.userAgent, value, sizeof(connection->request.userAgent));
     }
+    else if (osStrcasecmp(name, "X-CFW-Build") == 0)
+    {
+        connection->request.cfwBuild = (uint32_t)osStrtoul(value, NULL, 10);
+    }
 }
 
 size_t httpExtFormatResponseHeader(HttpConnection *connection, char *p)

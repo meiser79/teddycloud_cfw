@@ -37,7 +37,8 @@ HttpRangeResult httpExtResolveRange(const HttpRangeHeader *range, uint32_t size,
 #define HTTP_REQUEST_PRIVATE_HEADER_FIELDS      \
     char userAgent[128 + 1];                    \
     char ifRange[HTTP_SERVER_IFRANGE_MAX_LEN + 1]; \
-    HttpRangeHeader Range;
+    HttpRangeHeader Range;                      \
+    uint32_t cfwBuild; /* X-CFW-Build: build of the custom firmware, 0: none */
 
 #define HTTP_RESPONSE_PRIVATE_HEADER_FIELDS \
     const char *contentRange;
@@ -67,6 +68,9 @@ const char *httpStatusCodeText(unsigned int statusCode);
 /* snapshot of core.allowOrigin taken at server start, for the Access-Control-Allow-Origin header */
 void httpExtSetAllowOrigin(const char *allowOrigin);
 const char *httpExtAllowOrigin(void);
+
+/* a binary connection (RTNL) received nothing for a while; true keeps it open, see server.c */
+bool_t httpExtBinaryIdle(struct _HttpConnection *connection);
 
 /* the connection was accepted by one of the TLS servers */
 bool httpExtIsHttps(struct _HttpConnection *connection);

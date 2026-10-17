@@ -21,11 +21,298 @@
         "password": "Passwort",
         "passwordMin": "Mindestens 4 Zeichen",
         "passwordRequired": "Passwort ist erforderlich",
-        "retry": "Erneut versuchen",
+        "username": "Benutzername",
+        "usernameRequired": "Benutzername ist erforderlich",
         "statusLoadFailed": "Authentifizierungsstatus konnte nicht geladen werden",
         "statusLoadFailedDetails": "Der Authentifizierungsstatus konnte nicht geladen werden. Prüfe die Verbindung zu TeddyCloud und versuche es erneut.",
-        "username": "Benutzername",
-        "usernameRequired": "Benutzername ist erforderlich"
+        "retry": "Erneut versuchen"
+    },
+    "cfw": {
+        "saveError": "Speichern fehlgeschlagen",
+        "saved": "CFW-Einstellungen gespeichert",
+        "savedDetails": "Boxen mit Custom Firmware übernehmen sie sofort (Fernsteuerung) oder bei der nächsten Abfrage.",
+        "notSet": "Nicht gesetzt",
+        "on": "An",
+        "off": "Aus",
+        "locked": "Gesperrt",
+        "unlocked": "Entsperrt",
+        "minutes": "Min.",
+        "speakerLimit": "Lautstärke-Limit Lautsprecher",
+        "headphoneLimit": "Lautstärke-Limit Kopfhörer",
+        "ledLevelLabel": "LED-Helligkeit",
+        "ledLevel": {
+            "0": "An",
+            "1": "Aus (nach der Hell-Phase)",
+            "2": "Gedimmt"
+        },
+        "slapLock": "Klaps-Sperre",
+        "tiltLock": "Kipp-Sperre",
+        "volumeLock": "Lautstärke-Sperre",
+        "volumeStep": "Stufe {{step}}",
+        "kind": "Verwendung",
+        "kindNone": "Keine Einstellungen",
+        "kindProfile": "Figur mit Profil",
+        "kindEvent": "Event-Tag",
+        "tagIntro": "Diese Einstellungen gelten für diesen Tag auf allen Boxen mit der Custom Firmware. Boxen mit Original-Firmware ignorieren sie.",
+        "lastChange": "Zuletzt geändert: {{time}} ({{origin}})",
+        "origin": {
+            "box": "an der Box",
+            "server": "in teddyCloud",
+            "tool": "mit einem Werkzeug",
+            "unknown": "unbekannt"
+        },
+        "profile": {
+            "resume": "Fortsetzen",
+            "resumeHint": "Die Figur spielt dort weiter, wo sie zuletzt aufgehört hat, auch wenn dazwischen andere Figuren liefen.",
+            "shuffle": "Zufallswiedergabe",
+            "shuffleHint": "Die Kapitel laufen in zufälliger Reihenfolge, jedes genau einmal.",
+            "sleepTimer": "Sleep-Timer",
+            "sleepTimerHint": "Nach einem Drittel der Zeit wird die Lautstärke langsam leiser, am Ende schaltet sich die Box aus.",
+            "sleepAfter": "Ausschalten nach",
+            "ledLevelHint": "Gilt, solange die Figur auf der Box steht.",
+            "limitHint": "Höchste Lautstärke, solange die Figur auf der Box steht; darf über dem Limit der Box liegen.",
+            "lockHint": "„Nicht gesetzt“: Es gilt die Einstellung der Box. Die Figur gewinnt in beide Richtungen."
+        },
+        "event": {
+            "intro": "Ein Event-Tag spielt nichts ab. Wird er aufgelegt, führt die Box die Aktionen aus: für die nächste Figur, die innerhalb von 60 s aufgelegt wird, oder für die ganze Box.",
+            "scope": "Gilt für",
+            "scopeHint": "Ein Event-Tag ändert entweder die nächste Figur oder die Einstellungen der Box.",
+            "scopeFigure": "Nächste Figur",
+            "scopeGlobal": "Ganze Box",
+            "actions": "Aktionen",
+            "tones": "Bestätigungstöne",
+            "tonesHint": "Steigende Töne für „eingeschaltet“, fallende für „ausgeschaltet“. Die LED-Bestätigung bleibt immer.",
+            "noSource": "Ein Event-Tag spielt keinen Inhalt ab, deshalb ist die Quelle ausgeblendet. Eine zugewiesene Quelle bleibt gespeichert, damit du schnell zurückwechseln kannst, wird aber an keine Box ausgeliefert. Boxen ohne Custom Firmware hören stattdessen eine Ansage."
+        },
+        "action": {
+            "resume": "Fortsetzen (Fortschritt merken)",
+            "shuffle": "Zufallswiedergabe",
+            "sleepTimer": "Sleep-Timer (dauerhaft)",
+            "sleepTimerOnce": "Sleep-Timer (einmalig)",
+            "volumeLimitFigure": "Lautstärke-Limit der Figur (mit den Ohren)",
+            "ledLevelFigure": "LED-Helligkeit der Figur (mit den Ohren)",
+            "resetProfile": "Profil der Figur zurücksetzen",
+            "slapLockFigure": "Klaps-Sperre der Figur",
+            "tiltLockFigure": "Kipp-Sperre der Figur",
+            "volumeLockFigure": "Lautstärke-Sperre der Figur",
+            "ledLevelGlobal": "LED-Helligkeit der Box (mit den Ohren)",
+            "volumeLimitGlobal": "Lautstärke-Limit der Box (mit den Ohren)",
+            "slapLockGlobal": "Klaps-Sperre der Box",
+            "tiltLockGlobal": "Kipp-Sperre der Box",
+            "volumeLockGlobal": "Lautstärke-Sperre der Box",
+            "bothEarsOff": "Ausschalten mit beiden Ohren"
+        },
+        "mode": {
+            "0": "Umschalten",
+            "1": "Einschalten",
+            "2": "Ausschalten",
+            "3": "Entfernen",
+            "earsSet": "Mit den Ohren einstellen",
+            "remove": "Entfernen"
+        },
+        "addAction": "Aktion hinzufügen",
+        "removeAction": "Aktion entfernen",
+        "secondEarsActionIgnored": "Nur die erste Aktion dieser Art wird mit den Ohren eingestellt.",
+        "startCurrentVolume": "Start: aktuelle Lautstärke",
+        "startVolume": "Start: Stufe {{step}}",
+        "startCurrentLed": "Start: aktuelle Helligkeit",
+        "startLed": "Start: {{level}}",
+        "box": {
+            "badgeTooltip": "Custom Firmware, Build {{build}}",
+            "batteryTooltip": "Akku zuletzt gemeldet: {{time}}",
+            "batteryTooltipStation": "Akku zuletzt gemeldet: {{time}} · auf der Ladestation",
+            "connected": "verbunden",
+            "notConnected": "nicht verbunden"
+        },
+        "remote": {
+            "open": "Fernbedienung",
+            "title": "Fernbedienung: {{name}}",
+            "notAvailable": "Die Box ist gerade nicht fernsteuerbar",
+            "notAvailableHint": "Sie muss eingeschaltet und mit der Custom Firmware verbunden sein, und die Fernsteuerung muss in den Einstellungen erlaubt sein.",
+            "state": "Zustand",
+            "states": {
+                "idle": "Bereit",
+                "idleWithFigure": "Bereit (Figur aufgelegt)",
+                "playing": "Spielt",
+                "paused": "Pausiert",
+                "preparing": "Lädt",
+                "unknown": "Unbekannt"
+            },
+            "queued": "Wartende Befehle: {{count}}",
+            "tonie": "Tonie",
+            "chapter": "Kapitel",
+            "volume": "Lautstärke",
+            "volumeValue": "Stufe {{step}} von {{limit}} ({{output}})",
+            "speaker": "Lautsprecher",
+            "headphones": "Kopfhörer",
+            "battery": "Akku",
+            "charging": "lädt",
+            "locks": "Sperren",
+            "updated": "Stand",
+            "prev": "Kapitel zurück",
+            "pause": "Pause",
+            "continue": "Weiter",
+            "stop": "Stopp",
+            "next": "Kapitel vor",
+            "refresh": "Status abfragen",
+            "playContent": "Inhalt abspielen",
+            "selectTonie": "Tonie auswählen",
+            "play": "Abspielen",
+            "playHint": "Nur wenn keine Figur auf der Box steht und die Box bereit ist.",
+            "updateCheck": "Jetzt nach Firmware-Update suchen",
+            "commandFailed": "Befehl nicht gesendet",
+            "lastResult": "Letzter Befehl: {{command}} – {{result}} ({{time}})",
+            "results": {
+                "0": "ausgeführt",
+                "1": "gerade nicht möglich",
+                "2": "ungültige Werte"
+            },
+            "commands": {
+                "64": "Einstellungen übernehmen",
+                "65": "Pause",
+                "66": "Weiter",
+                "67": "Stopp",
+                "68": "Kapitel vor",
+                "69": "Kapitel zurück",
+                "70": "Lautstärke",
+                "71": "Inhalt abspielen",
+                "72": "Status",
+                "73": "Update-Prüfung"
+            }
+        },
+        "channel": {
+            "none": "Keiner",
+            "release": "Release",
+            "beta": "Beta",
+            "alpha": "Alpha"
+        },
+        "update": {
+            "navigationTitle": "Box Update",
+            "title": "Box Update (Custom Firmware)",
+            "intro": "Hier verwaltest du die Firmware-Images der Custom Firmware und legst fest, welche Box welches Image bekommt. Eine Box holt ihr Update beim Start oder auf Anforderung. Bei „Manuell“ bekommt sie nur ein ihr zugewiesenes Image, bei „Automatisch“ das neueste Image ihres Kanals.",
+            "boxes": "Boxen",
+            "box": "Box",
+            "running": "Läuft",
+            "channelLabel": "Kanal",
+            "mode": "Auslieferung",
+            "manual": "Manuell",
+            "automatic": "Automatisch",
+            "assignedImage": "Zugewiesenes Image",
+            "noAssignment": "Keins",
+            "deliverNow": "Jetzt",
+            "deliverNowHint": "Die Box sucht sofort nach dem Update (Fernsteuerung nötig), sonst beim nächsten Start.",
+            "checking": "Die Box sucht jetzt nach dem Update.",
+            "checkFailed": "Die Box ist gerade nicht erreichbar (Fernsteuerung nötig); sie sucht beim nächsten Start.",
+            "assigned": "Zuweisung gespeichert",
+            "next": "Wird angeboten",
+            "nextHint": "Dieses Image bekommt die Box bei ihrer nächsten Update-Prüfung.",
+            "nothing": "nichts",
+            "disabled": "Update aus",
+            "notCfw": "Original-Firmware / unbekannt",
+            "rolledBack": "Build {{build}} wurde zurückgerollt",
+            "confirmed": "Letztes Update bestätigt",
+            "pageNew": "Setup-Seite {{version}} neu",
+            "pageNewHint": "Das Release-Paket bringt eine Setup-Seite, die sich von der der vorigen Version dieser Box-Plattform unterscheidet. Boxen mit dieser Firmware bekommen sie beim nächsten Start.",
+            "pageSame": "Setup-Seite {{version}} unverändert",
+            "pageRequires": "braucht {{version}}",
+            "pageRequiresHint": "Die Setup-Seite hat eine eigene Version und braucht mindestens diese Firmware; eine Box mit älterer Firmware bekommt sie nicht.",
+            "pageOffered": "Setup-Seite {{version}} folgt",
+            "pageOfferedHint": "Die Box hat eine andere Setup-Seite als die zu ihrer Firmware; teddyCloud liefert sie beim nächsten Start nach dem Abgleich.",
+            "pageWithNext": "mit Setup-Seite {{version}}",
+            "pageWithNextHint": "Mit diesem Image kommt auch eine neue Setup-Seite auf die Karte der Box.",
+            "noDefaultPage": "Keine Standard-Setup-Seite. Eine .htm-Datei oben hochladen setzt sie für Images ohne eigene.",
+            "defaultPage": "Standard-Setup-Seite für Images ohne eigene: {{version}}. Eine .htm-Datei oben hochladen ersetzt sie.",
+            "pageUploadHint": "Setup-Seite (.htm) nur für dieses Image hochladen",
+            "pageUploaded": "Setup-Seite gespeichert",
+            "noBoxes": "Keine Boxen",
+            "boxesHint": "Ein Alpha-Kanal bekommt auch Beta- und Release-Images, ein Beta-Kanal auch Release-Images. Automatisch wird nur auf neuere Builds aktualisiert; ein älteres Image lässt sich manuell zuweisen. Eine Box bekommt nur Images ihrer eigenen Plattform. Eine ESP32-Box mit Original-Firmware bekommt die Custom-Firmware einmal, sobald ihr ein Image zugewiesen ist.",
+            "library": "Firmware-Images",
+            "uploadChannel": "Kanal für den Upload",
+            "uploadText": "Release-Paket (toniebox-cfw-*.zip), Image (ng-cfw*.bin / cfw-slot.bin, ESP32 .bin) oder Setup-Seite (.htm) hierher ziehen oder klicken",
+            "uploadHint": "Geprüft werden Prüfsumme, Build-Block und die Kennung CFW1, bei einem ESP32-Image zusätzlich Image-Format, Prüfsumme und Server-Block. Die Original-Firmware der ESP32-Box (App-Image oder Flash-Dump) dient für die Rückkehr und wird nur per Zuweisung ausgeliefert.",
+            "uploaded": "Image hochgeladen",
+            "uploadFailed": "Upload fehlgeschlagen",
+            "build": "Build",
+            "version": "Version",
+            "source": "Quelle",
+            "sourceUpload": "Upload",
+            "notes": "Notizen",
+            "added": "Hinzugefügt",
+            "deleteConfirm": "Image {{build}} löschen?",
+            "deleted": "Image gelöscht",
+            "noImages": "Noch keine Images",
+            "github": "Download von GitHub",
+            "githubRepo": "Repository",
+            "githubAuto": "Automatisch herunterladen",
+            "githubAutoValues": {
+                "0": "Aus (nur manuell)",
+                "1": "Release",
+                "2": "Release und Beta",
+                "3": "Release, Beta und Alpha"
+            },
+            "githubInterval": "alle",
+            "githubCheck": "Jetzt prüfen",
+            "githubChecked": "GitHub geprüft",
+            "githubFailed": "GitHub-Abfrage fehlgeschlagen",
+            "githubLastCheck": "Zuletzt geprüft: {{time}} – {{message}}",
+            "githubNoRepo": "Sobald die Firmware auf GitHub veröffentlicht ist, hier das Repository (owner/name) eintragen. Releases werden als Release, Pre-Releases mit „alpha“ im Namen als Alpha und andere Pre-Releases als Beta eingeordnet.",
+            "release": "Release",
+            "published": "Veröffentlicht",
+            "download": "Herunterladen",
+            "downloaded": "Image heruntergeladen",
+            "downloadFailed": "Download fehlgeschlagen",
+            "noImage": "kein Image",
+            "inLibrary": "vorhanden",
+            "unassigned": "Zuweisung entfernt",
+            "platformName": {
+                "cc3200": "CC3200",
+                "esp32": "ESP32"
+            },
+            "esp32Install": "wird beim nächsten Update-Check installiert",
+            "esp32InstallHint": "Die Box läuft noch mit der Original-Firmware. Beim nächsten Update-Check bekommt sie das zugewiesene Image einmal, mit diesem Server bereits eingetragen; danach startet sie die Custom-Firmware.",
+            "esp32Delivered": "Installation ausgeliefert: {{build}}",
+            "original": "Original-Firmware",
+            "originalChannel": "nur per Zuweisung",
+            "patched": "gepatcht: {{patches}}",
+            "unpatched": "ungepatcht",
+            "patchTitle": "Patches für die Original-Firmware der ESP32-Box",
+            "patchHint": "Gilt nur für ein Image der Original-Firmware der ESP32-Box (App-Image oder kompletter Flash-Dump, aus dem der Slot mit der höchsten Version genommen wird). teddyCloud setzt dabei seine Patches wie beim ESP32-Flashen: Host statt der Server von Boxine (höchstens so lang wie der ersetzte Name, also 12 Zeichen) und Port. Ist das Image schon gepatcht, den Host, der jetzt darin steht, als alten Host angeben.",
+            "patchHost": "Host (teddyCloud)",
+            "patchHostOld": "alter Host (optional)",
+            "patchPort": "Port (optional)",
+            "esp32Return": "zurück zur Original-Firmware {{version}}",
+            "esp32ReturnHint": "Die Box bekommt beim nächsten Update-Check die Original-Firmware, schreibt sie in den freien Slot und startet sie. Der bisherige Original-Slot bleibt unverändert. Danach wird die Zuweisung entfernt.",
+            "supportOff": "Die Custom-Firmware-Unterstützung von teddyCloud ist ausgeschaltet. Schalte in den Einstellungen \"CFW-Unterstützung\" ein, um Firmware an die Boxen auszuliefern.",
+            "githubRepoPlaceholder": "Besitzer/Name"
+        },
+        "sectionTitle": "Custom Firmware",
+        "loadError": "CFW-Einstellungen konnten nicht geladen werden",
+        "messages": {
+            "boxNotFound": "Box nicht gefunden",
+            "imageNotFound": "Image nicht gefunden",
+            "ruidInvalid": "Tag-ID fehlt oder ist ungültig",
+            "otherPlatform": "Das Image ist für eine andere Box-Plattform",
+            "checkingNow": "Die Box sucht jetzt nach einem Update",
+            "portOutOfRange": "Port außerhalb des gültigen Bereichs",
+            "outOfMemory": "Kein Speicher mehr auf dem Server",
+            "settingsNotStored": "Die Einstellungen konnten nicht gespeichert werden",
+            "notSaved": "Speichern fehlgeschlagen",
+            "invalidChannel": "Der Kanal muss Release, Beta oder Alpha sein",
+            "assignmentRemoved": "Zuweisung entfernt",
+            "assignedNow": "Zugewiesen; die Box sucht jetzt nach dem Update",
+            "assignedNextStart": "Zugewiesen; die Box übernimmt es beim nächsten Start",
+            "invalidKind": "Die Verwendung muss Profil, Event-Tag oder keine sein",
+            "eventActions": "Ein Event-Tag braucht 1 bis 16 Aktionen",
+            "unknownCommand": "Unbekannter Befehl",
+            "invalidVolume": "Die Lautstärke muss 0 bis 15 sein",
+            "remoteOff": "Die Fernsteuerung ist für diese Box ausgeschaltet",
+            "notConnected": "Die Box ist nicht mit der Custom Firmware verbunden",
+            "noRemote": "Die Firmware der Box hat keine Fernsteuerung",
+            "tooManyCommands": "Zu viele Befehle in der Warteschlange",
+            "noImage": "Kein Image empfangen",
+            "tagMissing": "Release-Tag fehlt",
+            "cfwOff": "CFW-Unterstützung ist ausgeschaltet (cfw.enabled)"
+        }
     },
     "common": {
         "cancel": "Abbrechen"
@@ -142,7 +429,6 @@
                 "fields": {
                     "author": "Autor des Plugins",
                     "description": "Kurze Zusammenfassung des Plugins",
-                    "hideInNav": "Flag, das angibt, ob das Plugin in der Navigation ausgeblendet werden soll (true/false)",
                     "icon": "Das für das Plugin verwendete Icon. Muss eine gültige Ant Design Icon-Komponente von https://ant.design/components/icon sein, z. B. TrophyOutlined, TagsOutlined",
                     "pluginHomepage": "Homepage des Plugins",
                     "pluginName": "Der Titel, der in Menüs angezeigt wird (erforderlich)",
@@ -158,16 +444,11 @@
             },
             "helpButton": "Hilfe",
             "helpTextCreatePlugin": "Ein Text darüber, wie man ein Plugin erstellt",
-            "hidden": "Versteckt",
             "installedPlugins": "Installierte Plugins",
             "intro": "Hier findest du deine hinzugefügten TeddyCloud Plugins und kannst neue Plugins von dir oder der TeddyCloud Community hinzufügen!",
             "navigationTitle": "TC Plugins",
             "ok": "OK",
             "open": "Plugin öffnen",
-            "pagination": {
-                "pageSelector": "Plugins pro Seite",
-                "showAll": "Alle anzeigen"
-            },
             "plugin": "Plugin",
             "title": "TeddyCloud Plugins",
             "upload": {
@@ -397,17 +678,9 @@
         "filter": "Filter im aktuellen Ordner",
         "help": {
             "actionItems": {
-                "assignToTonie": {
-                    "text": "Weist die ausgewählte Datei einem Tonie/Tag als Inhalt zu.",
-                    "title": "Tonie zuweisen"
-                },
                 "deleteFileFolder": {
                     "text": "Löscht die Datei oder den Ordner (nur wenn der Ordner leer ist). Hinweis: Wenn diese Datei einem Tonie/Tag zugewiesen ist, wird der Verweis nicht aktualisiert.",
                     "title": "Datei/Ordner löschen"
-                },
-                "downloadFile": {
-                    "text": "Lädt die ausgewählte Datei herunter. Bei TAF-Dateien mit mehreren Tracks öffnet sich eine Track-Auswahl, um die Tracks als einzelne *.ogg-Dateien (ZIP) oder als eine *.ogg-Datei herunterzuladen; TAF-Dateien mit nur einem Track werden als eine *.ogg-Datei heruntergeladen.",
-                    "title": "Datei herunterladen"
                 },
                 "duplicateTAPFile": {
                     "text": "Erstellt eine Kopie der ausgewählten TAP-Datei.",
@@ -420,16 +693,6 @@
                 "editTAPPlaylist": {
                     "text": "Öffnet den Tonie-Audio-Playlist-Editor, um TAP-Dateien zu verwalten.",
                     "title": "TAP-Playlist bearbeiten"
-                },
-                "markAsListened": {
-                    "listened": {
-                        "text": "Die Datei ist derzeit als gehört markiert. Klicke, um sie als nicht gehört zu markieren.",
-                        "title": "Als nicht gehört markieren"
-                    },
-                    "unlistened": {
-                        "text": "Die Datei ist derzeit als nicht gehört markiert. Klicke, um sie als gehört zu markieren.",
-                        "title": "Als gehört markieren"
-                    }
                 },
                 "migrateToAudioIdFolder": {
                     "text": "Verschiebt die TAF-Datei in den Ordner 'by/audioId' der Library und aktualisiert die Quelle in der JSON-Datei.",
@@ -450,6 +713,24 @@
                 "renameFile": {
                     "text": "Benennt die Datei um. Hinweis: Wenn diese Datei einem Tonie/Tag zugewiesen ist, wird der Verweis nicht automatisch aktualisiert.",
                     "title": "Datei umbenennen"
+                },
+                "downloadFile": {
+                    "title": "Datei herunterladen",
+                    "text": "Lädt die ausgewählte Datei herunter. Bei TAF-Dateien mit mehreren Tracks öffnet sich eine Track-Auswahl, um die Tracks als einzelne *.ogg-Dateien (ZIP) oder als eine *.ogg-Datei herunterzuladen; TAF-Dateien mit nur einem Track werden als eine *.ogg-Datei heruntergeladen."
+                },
+                "markAsListened": {
+                    "unlistened": {
+                        "title": "Als gehört markieren",
+                        "text": "Die Datei ist derzeit als nicht gehört markiert. Klicke, um sie als gehört zu markieren."
+                    },
+                    "listened": {
+                        "title": "Als nicht gehört markieren",
+                        "text": "Die Datei ist derzeit als gehört markiert. Klicke, um sie als nicht gehört zu markieren."
+                    }
+                },
+                "assignToTonie": {
+                    "title": "Tonie zuweisen",
+                    "text": "Weist die ausgewählte Datei einem Tonie/Tag als Inhalt zu."
                 }
             },
             "actionItemsMulti": {
@@ -1157,13 +1438,772 @@
             "saveFailed": "Änderungen konnten nicht gespeichert werden",
             "title": "Web-Login",
             "users": "Benutzer"
-        }
+        },
+        "values": {
+            "toniebox_led": {
+                "0": "An",
+                "1": "Aus",
+                "2": "Gedimmt"
+            },
+            "cfw_update_channel": {
+                "0": "Keiner",
+                "1": "Release",
+                "2": "Beta",
+                "3": "Alpha"
+            },
+            "cfw_update_mode": {
+                "0": "Manuell",
+                "1": "Automatisch"
+            },
+            "cfw_firmware_github_download": {
+                "0": "Aus",
+                "1": "Release",
+                "2": "Release und Beta",
+                "3": "Release, Beta und Alpha"
+            },
+            "cfw_box_speaker_limit": {
+                "0": "Stufe 0",
+                "1": "Stufe 1",
+                "2": "Stufe 2",
+                "3": "Stufe 3",
+                "4": "Stufe 4",
+                "5": "Stufe 5",
+                "6": "Stufe 6 (= 25 % Original-Firmware)",
+                "7": "Stufe 7",
+                "8": "Stufe 8",
+                "9": "Stufe 9 (= 50 % Original-Firmware)",
+                "10": "Stufe 10",
+                "11": "Stufe 11",
+                "12": "Stufe 12 (= 75 % Original-Firmware)",
+                "13": "Stufe 13",
+                "14": "Stufe 14",
+                "15": "Stufe 15 (= 100 % Original-Firmware)"
+            },
+            "cfw_box_headphone_limit": {
+                "0": "Stufe 0",
+                "1": "Stufe 1",
+                "2": "Stufe 2",
+                "3": "Stufe 3",
+                "4": "Stufe 4",
+                "5": "Stufe 5",
+                "6": "Stufe 6 (= 25 % Original-Firmware)",
+                "7": "Stufe 7",
+                "8": "Stufe 8",
+                "9": "Stufe 9 (= 50 % Original-Firmware)",
+                "10": "Stufe 10",
+                "11": "Stufe 11",
+                "12": "Stufe 12 (= 75 % Original-Firmware)",
+                "13": "Stufe 13",
+                "14": "Stufe 14",
+                "15": "Stufe 15 (= 100 % Original-Firmware)"
+            },
+            "toniebox_max_vol_spk": {
+                "0": "25%",
+                "1": "50%",
+                "2": "75%",
+                "3": "100%"
+            },
+            "toniebox_max_vol_hdp": {
+                "0": "25%",
+                "1": "50%",
+                "2": "75%",
+                "3": "100%"
+            },
+            "cfw_event_notice_language": {
+                "0": "Deutsch",
+                "1": "Englisch",
+                "2": "Französisch"
+            }
+        },
+        "options": {
+            "log_level": {
+                "label": "Log-Level",
+                "description": "0 = aus bis 6 = sehr ausführlich"
+            },
+            "log_color": {
+                "label": "Farbiges Log",
+                "description": "Log-Ausgabe farbig"
+            },
+            "log_logFullAuth": {
+                "label": "Authentifizierung loggen",
+                "description": "Vollständige Authentifizierung der Tags loggen"
+            },
+            "core_server_http_port": {
+                "label": "HTTP-Port",
+                "description": "HTTP-Port der Weboberfläche"
+            },
+            "core_server_https_web_port": {
+                "label": "HTTPS-Web-Port",
+                "description": "HTTPS-Port der Weboberfläche"
+            },
+            "core_server_https_api_port": {
+                "label": "HTTPS-API-Port",
+                "description": "HTTPS-Port für die Toniebox-API"
+            },
+            "core_server_bind_ip": {
+                "label": "Bind-IP",
+                "description": "IP-Adresse, an die die HTTP-Ports gebunden werden"
+            },
+            "core_host_url": {
+                "label": "Host-URL",
+                "description": "URL des teddyCloud-Servers"
+            },
+            "core_certdir": {
+                "label": "Zertifikatsverzeichnis",
+                "description": "Verzeichnis zum Hochladen echter Client-Zertifikate"
+            },
+            "core_contentdir": {
+                "label": "Inhaltsverzeichnis",
+                "description": "Verzeichnis für Inhalte aus der Cloud"
+            },
+            "core_librarydir": {
+                "label": "Bibliotheksverzeichnis",
+                "description": "Verzeichnis der Audio-Bibliothek"
+            },
+            "core_datadir": {
+                "label": "Datenverzeichnis",
+                "description": "Basisverzeichnis für 'contentdir', 'firmwaredir', 'cachedir' und 'wwwdir', wenn diese relativ angegeben sind"
+            },
+            "core_wwwdir": {
+                "label": "WWW-Verzeichnis",
+                "description": "Verzeichnis für die Dateien der Weboberfläche (relativ zu datadir oder absolut)"
+            },
+            "core_pluginsdir": {
+                "label": "Plugin-Verzeichnis",
+                "description": "Verzeichnis für Web-Plugins (relativ zu wwwdir oder absolut)"
+            },
+            "core_firmwaredir": {
+                "label": "Firmware-Verzeichnis",
+                "description": "Verzeichnis zum Hochladen der Original-Firmware"
+            },
+            "core_cachedir": {
+                "label": "Cache-Verzeichnis",
+                "description": "Verzeichnis zum Zwischenspeichern von Dateien aus dem Internet"
+            },
+            "core_sslkeylogfile": {
+                "label": "SSL-Key-Logdatei",
+                "description": "Dateiname für das SSL/TLS-Key-Log"
+            },
+            "core_server_http_client_timeout": {
+                "label": "Verbindungs-Timeout",
+                "description": "Timeout für ausgehende HTTP-Verbindungen (Standard: 500 ms)"
+            },
+            "core_file_upload_timeout_ms": {
+                "label": "Upload-Timeout",
+                "description": "Timeout für Datei-Uploads im Browser in ms (15 s bis 5 min). Standard 120 s für große Audiodateien."
+            },
+            "core_server_cert_file_ca": {
+                "label": "CA-Zertifikat",
+                "description": "CA-Zertifikat"
+            },
+            "core_server_cert_file_ca_der": {
+                "label": "CA-Zertifikat als DER",
+                "description": "CA-Zertifikat als DER"
+            },
+            "core_server_cert_file_ca_key": {
+                "label": "CA-Schlüssel",
+                "description": "CA-Schlüssel"
+            },
+            "core_server_cert_file_crt": {
+                "label": "Server-Zertifikat",
+                "description": "Server-Zertifikat"
+            },
+            "core_server_cert_file_key": {
+                "label": "Server-Schlüssel",
+                "description": "Server-Schlüssel"
+            },
+            "core_server_cert_data_ca": {
+                "label": "CA-Zertifikatsdaten",
+                "description": "CA-Zertifikatsdaten"
+            },
+            "core_server_cert_tb2_file_ca": {
+                "label": "CA-Zertifikat (TB2)",
+                "description": "CA-Zertifikat (TB2)"
+            },
+            "core_server_cert_tb2_file_ca_der": {
+                "label": "CA-Zertifikat als DER (TB2)",
+                "description": "CA-Zertifikat als DER (TB2)"
+            },
+            "core_server_cert_tb2_file_ca_key": {
+                "label": "CA-Schlüssel (TB2)",
+                "description": "CA-Schlüssel (TB2)"
+            },
+            "core_server_cert_tb2_file_crt": {
+                "label": "Server-Zertifikat (TB2)",
+                "description": "Server-Zertifikat (TB2)"
+            },
+            "core_server_cert_tb2_file_key": {
+                "label": "Server-Schlüssel (TB2)",
+                "description": "Server-Schlüssel (TB2)"
+            },
+            "core_server_cert_tb2_data_ca": {
+                "label": "CA-Zertifikatsdaten (TB2)",
+                "description": "CA-Zertifikatsdaten (TB2)"
+            },
+            "core_client_cert_file_ca": {
+                "label": "Client-CA",
+                "description": "Zertifizierungsstelle der Client-Zertifikate"
+            },
+            "core_client_cert_file_crt": {
+                "label": "Client-Zertifikat",
+                "description": "Client-Zertifikat"
+            },
+            "core_client_cert_file_key": {
+                "label": "Client-Schlüssel",
+                "description": "Client-Schlüssel"
+            },
+            "core_client_cert_fake_file_ca": {
+                "label": "Fake-Client-CA",
+                "description": "Zertifizierungsstelle der Fake-Client-Zertifikate"
+            },
+            "core_client_cert_fake_file_crt": {
+                "label": "Fake-Client-Zertifikat",
+                "description": "Fake-Client-Zertifikat"
+            },
+            "core_client_cert_fake_file_key": {
+                "label": "Fake-Client-Schlüssel",
+                "description": "Fake-Client-Schlüssel"
+            },
+            "core_allowOrigin": {
+                "label": "CORS Allow-Origin",
+                "description": "Setzt den CORS-Header Access-Control-Allow-Origin"
+            },
+            "core_boxCertAuth": {
+                "label": "HTTPS-Box-Zertifikatsprüfung",
+                "description": "Boxen brauchen ein Client-Zertifikat für den Zugriff auf die HTTPS-API"
+            },
+            "core_allowPrivateFetch": {
+                "label": "Downloads aus privaten Netzen erlauben",
+                "description": "Erlaubt dem Server Downloads von Adressen im lokalen/privaten Netz (z. B. Tonie-Bilder auf einem NAS). Standardmäßig aus, weil eine vom Benutzer angegebene URL sonst interne Dienste auslesen könnte (SSRF)."
+            },
+            "core_allowNewBox": {
+                "label": "Neue Boxen erlauben",
+                "description": "Neue Boxen dürfen hinzugefügt werden, wenn sie sich verbinden"
+            },
+            "core_flex_enabled": {
+                "label": "Flex-Tonie aktivieren",
+                "description": "Diese UID bekommt immer das in der Weboberfläche ausgewählte Audio"
+            },
+            "core_flex_uid": {
+                "label": "Flex-Tonie-UID",
+                "description": "UID, der die ausgewählten Audiodateien zugewiesen werden"
+            },
+            "core_settings_level": {
+                "label": "Einstellungs-Level",
+                "description": "1: Basic, 2: Detail, 3: Expert"
+            },
+            "core_tonies_json_auto_update": {
+                "label": "tonies.json automatisch aktualisieren",
+                "description": "tonies.json mit Infos und Bildern der Tonies automatisch aktualisieren."
+            },
+            "core_full_taf_validation": {
+                "label": "Vollständige TAF-Prüfung",
+                "description": "TAFs anhand von Audiolänge und SHA1-Prüfsumme prüfen (kann langsam sein, weil die ganze Datei gelesen wird)."
+            },
+            "core_tap_taf_validation": {
+                "label": "TAP-TAF-Prüfung",
+                "description": "TAFs von TAPs anhand von Audiolänge und SHA1-Prüfsumme prüfen (kann langsam sein, weil die ganze Datei gelesen wird)."
+            },
+            "core_track_pos_taf_validation": {
+                "label": "TAF-Prüfung bei Positionsfehler",
+                "description": "TAFs bei einem Fehler der Titelposition anhand von Audiolänge und SHA1-Prüfsumme prüfen (kann langsam sein, weil die ganze Datei gelesen wird)."
+            },
+            "security_mit_warnAccess": {
+                "label": "Warnung bei unerwünschtem Zugriff",
+                "description": "Bei ungewöhnlichem Zugriff bis zum Neustart eine Warnung in der Weboberfläche zeigen (siehe on*)."
+            },
+            "security_mit_lockAccess": {
+                "label": "Sperre bei unerwünschtem Zugriff",
+                "description": "Bei ungewöhnlichem Zugriff die Weboberfläche bis zum Neustart sperren (siehe on*)."
+            },
+            "security_mit_httpsOnly": {
+                "label": "Nur bei HTTPS",
+                "description": "Nur auf dem HTTPS-Port sperren/warnen."
+            },
+            "security_mit_onBlacklistDomain": {
+                "label": "Blacklist-Domains erkennen",
+                "description": "Sperren/warnen, wenn die Domain als öffentlich bekannt ist."
+            },
+            "security_mit_onCrawler": {
+                "label": "Crawler erkennen",
+                "description": "Sperren/warnen, wenn ein Crawler erkannt wird (User-Agent)."
+            },
+            "security_mit_onRobotsTxt": {
+                "label": "robots.txt erkennen",
+                "description": "Sperren/warnen, wenn robots.txt abgerufen wird."
+            },
+            "cloud_enabled": {
+                "label": "Cloud aktiviert",
+                "description": "Cloud-Betrieb generell erlauben"
+            },
+            "cloud_remote_hostname": {
+                "label": "Cloud-Hostname",
+                "description": "Hostname des Cloud-Servers"
+            },
+            "cloud_remote_hostname_tb2": {
+                "label": "Cloud-Hostname TB2",
+                "description": "Hostname des Cloud-Servers der TB2"
+            },
+            "cloud_remote_port": {
+                "label": "Cloud-Port",
+                "description": "Port des Cloud-Servers"
+            },
+            "cloud_remote_port_tb2": {
+                "label": "Cloud-Port TB2",
+                "description": "Port des Cloud-Servers der TB2"
+            },
+            "cloud_enableV1Claim": {
+                "label": "'claim' weiterleiten",
+                "description": "'claim'-Anfragen an die Tonies-Cloud weiterleiten, um Tonies im Haushalt zu registrieren"
+            },
+            "cloud_enableV1CloudReset": {
+                "label": "'cloudReset' weiterleiten",
+                "description": "'cloudReset'-Anfragen an die Tonies-Cloud weiterleiten"
+            },
+            "cloud_enableV1FreshnessCheck": {
+                "label": "'freshnessCheck' weiterleiten",
+                "description": "'freshnessCheck'-Anfragen an die Tonies-Cloud weiterleiten, um neue Inhalte als aktualisiert zu markieren"
+            },
+            "cloud_enableV3FreshnessCheck": {
+                "label": "'freshnessCheck' v3 weiterleiten",
+                "description": "'freshnessCheck'-v3-Anfragen an die Tonies-Cloud weiterleiten, um neue Inhalte als aktualisiert zu markieren"
+            },
+            "cloud_enableV1Log": {
+                "label": "'log' weiterleiten",
+                "description": "'log'-Anfragen an die Tonies-Cloud weiterleiten"
+            },
+            "cloud_enableV1Time": {
+                "label": "'time' weiterleiten",
+                "description": "'time'-Anfragen an die Tonies-Cloud weiterleiten"
+            },
+            "cloud_enableV1Ota": {
+                "label": "'ota' weiterleiten",
+                "description": "'ota'-Anfragen an die Tonies-Cloud weiterleiten"
+            },
+            "cloud_enableV3Ota": {
+                "label": "'check-ota' v3 weiterleiten",
+                "description": "'check-ota'-v3-Anfragen an die Tonies-Cloud weiterleiten"
+            },
+            "cloud_enableV2Content": {
+                "label": "'content' weiterleiten",
+                "description": "'content'-Anfragen weiterleiten, um Inhalte aus der Tonies-Cloud zu laden"
+            },
+            "cloud_enableV3SetupStatus": {
+                "label": "'setup-status' v3 weiterleiten",
+                "description": "'setup-status'-v3-Anfragen an die Tonies-Cloud weiterleiten"
+            },
+            "cloud_enableV3ContentMeta": {
+                "label": "'content-meta' v3 weiterleiten",
+                "description": "'content-meta'-v3-Anfragen an die Tonies-Cloud weiterleiten"
+            },
+            "cloud_enableV3Chapter": {
+                "label": "'chapter' v3 weiterleiten",
+                "description": "'chapter'-v3-Anfragen an die Tonies-Cloud weiterleiten"
+            },
+            "cloud_cacheOta": {
+                "label": "OTA zwischenspeichern",
+                "description": "OTA-Dateien im Firmware-Verzeichnis zwischenspeichern (blockiert OTA weiterhin, wenn die lokale OTA-Auslieferung aus ist)"
+            },
+            "cloud_localOta": {
+                "label": "Lokale OTA-Auslieferung",
+                "description": "Lokale OTA-Dateien aus dem Firmware-Verzeichnis ausliefern"
+            },
+            "cloud_cacheContent": {
+                "label": "Inhalte zwischenspeichern",
+                "description": "Cloud-Inhalte auf dem lokalen Server zwischenspeichern"
+            },
+            "cloud_cacheToLibrary": {
+                "label": "In Bibliothek speichern",
+                "description": "Cloud-Inhalte in die Bibliothek speichern"
+            },
+            "cloud_markCustomTagByPass": {
+                "label": "Eigene Tags erkennen (Passwort)",
+                "description": "Eigene Tags automatisch am Passwort erkennen"
+            },
+            "cloud_markCustomTagByUid": {
+                "label": "Eigene Tags erkennen (UID)",
+                "description": "Eigene Tags automatisch an der UID erkennen"
+            },
+            "cloud_prioCustomContent": {
+                "label": "Eigene Inhalte bevorzugen",
+                "description": "Eigene Inhalte vor Tonies-Inhalten bevorzugen (erzwingt die Aktualisierung, nur wenn \"Inhalt bei niedrigerer Audio-ID aktualisieren\" aus ist)"
+            },
+            "cloud_updateOnLowerAudioId": {
+                "label": "Inhalt bei niedrigerer Audio-ID aktualisieren",
+                "description": "Inhalt auch bei einer niedrigeren Audio-ID aktualisieren"
+            },
+            "cloud_dumpRuidAuthContentJson": {
+                "label": "rUID/Auth speichern",
+                "description": "rUID und Authentifizierung in die Content-JSON schreiben."
+            },
+            "cloud_autoMarkListenedOnSync": {
+                "label": "Beim Sync als gehört markieren",
+                "description": "Bibliotheksinhalte automatisch als gehört markieren, sobald eine Toniebox sie von diesem Server lädt/abspielt"
+            },
+            "encode_bitrate": {
+                "label": "Opus-Bitrate",
+                "description": "Opus-Bitrate, getestet 64, 96 (Standard), 128, 192, 256 – höhere Werte vergrößern die TAF-Datei!"
+            },
+            "encode_ffmpeg_stream_buffer_ms": {
+                "label": "Stream-Puffer (ms)",
+                "description": "Puffer für das Streaming mit ffmpeg."
+            },
+            "encode_ffmpeg_stream_restart": {
+                "label": "Stream-Neustart erzwingen",
+                "description": "Setzt die Box einen Stream fort, wird eine neue Datei erzwungen. Der Neustart dauert länger, aber alte gepufferte Inhalte werden nicht abgespielt und die bisherigen Stream-Daten auf der Box gelöscht."
+            },
+            "encode_ffmpeg_sweep_startup_buffer": {
+                "label": "Stream-Vorpuffer verwerfen",
+                "description": "Webradio-Streams senden oft sofort mehrere Sekunden als Puffer. Darin kann Werbung sein, und er summiert sich, wenn 'Stream-Neustart erzwingen' aus ist."
+            },
+            "encode_ffmpeg_sweep_delay_ms": {
+                "label": "Verwerfen-Verzögerung (ms)",
+                "description": "x ms warten, bis das Verwerfen endet und der Stream startet. Verzögert den Start, kann aber die Erfolgsquote erhöhen."
+            },
+            "encode_stream_max_size": {
+                "label": "Maximale Stream-Dateigröße",
+                "description": "Die Box legt für jeden Stream eine leere Datei dieser Größe an. Bei 10 Streaming-Tonies belegt sie also bis zu 10 × 240 MB. Ist die Datei voll, stoppt die Box, und der Tag muss neu aufgelegt werden. Darf kein Vielfaches von 4096 sein. Standard: 251.658.239 (240 MB, etwa 6 h)."
+            },
+            "encode_use_frontend": {
+                "label": "Im Browser kodieren",
+                "description": "Im Browser statt auf dem Server kodieren (braucht einen aktuellen Browser mit WebAssembly)"
+            },
+            "frontend_split_model_content": {
+                "label": "Inhalt und Modell getrennt",
+                "description": "Zeigt den Inhalt der TAF neben dem Modell der Figur"
+            },
+            "frontend_ignore_web_version_mismatch": {
+                "label": "Abweichende Web-Version ignorieren",
+                "description": "Keine Warnung anzeigen, wenn die Version der Weboberfläche abweicht"
+            },
+            "frontend_confirm_audioplayer_close": {
+                "label": "Schließen des Audioplayers bestätigen",
+                "description": "Nachfragen, wenn der Audioplayer während der Wiedergabe geschlossen wird"
+            },
+            "frontend_check_cc3200_cfw": {
+                "label": "Auf CFW der CC3200-Box prüfen",
+                "description": "Erkennung einer CFW auf CC3200-Boxen aktivieren, um MAC-Adressen IP-Adressen zuzuordnen."
+            },
+            "frontend_web_auth_enabled": {
+                "label": "Login für die Weboberfläche",
+                "description": "Für die Weboberfläche ist ein Login nötig. Benutzer werden in der Weboberfläche verwaltet. Standardmäßig aus. TEDDYCLOUD_WEB_AUTH_DISABLE=1 umgeht den Login."
+            },
+            "toniebox_api_access": {
+                "label": "API-Zugriff",
+                "description": "Zugriff auf die API erlauben (Standardwert für neue Boxen)"
+            },
+            "toniebox_overrideCloud": {
+                "label": "Cloud-Einstellungen überschreiben",
+                "description": "Die Einstellungen der Tonies-Cloud für die Toniebox durch die hier gesetzten ersetzen"
+            },
+            "toniebox_boxGeneration": {
+                "label": "Box-Generation",
+                "description": "Generation der Box (TB1/TB2)"
+            },
+            "toniebox_max_vol_spk": {
+                "label": "Lautstärke-Limit Lautsprecher",
+                "description": "Höchste Lautstärke des Lautsprechers"
+            },
+            "toniebox_max_vol_hdp": {
+                "label": "Lautstärke-Limit Kopfhörer",
+                "description": "Höchste Lautstärke der Kopfhörer"
+            },
+            "toniebox_slap_enabled": {
+                "label": "Klapsen zum Springen",
+                "description": "Kapitel durch Klapsen auf die Box wechseln"
+            },
+            "toniebox_slap_back_left": {
+                "label": "Klaps-Richtung",
+                "description": "Richtung des Klapses zum Springen: aus = links zurück, an = links vor"
+            },
+            "toniebox_led": {
+                "label": "LED-Helligkeit",
+                "description": "LED, während die Box bereit ist"
+            },
+            "toniebox_overrideFields": {
+                "label": "Unbekannte Felder überschreiben",
+                "description": "Unbekannte Felder 2 und 6 überschreiben"
+            },
+            "toniebox_field2": {
+                "label": "Feld 2",
+                "description": "Unbekannte Toniebox-Einstellung, Standard 7"
+            },
+            "toniebox_field6": {
+                "label": "Feld 6",
+                "description": "Unbekannte Toniebox-Einstellung, Standard 1"
+            },
+            "toniebox_certPin": {
+                "label": "Zertifikats-Pin",
+                "description": "SHA-256 des Zertifikats, an dem die Box erkannt wird. Leer: wird bei der nächsten Verbindung übernommen, aus der hochgeladenen client.der der Box oder von der Box selbst"
+            },
+            "cfw_enabled": {
+                "label": "CFW-Unterstützung",
+                "description": "Boxen mit Custom Firmware bedienen: Hello, Einstellungsdateien, Fernsteuerung, Firmware-Updates und die CFW-Web-API. Aus: teddyCloud verhält sich wie ohne CFW-Unterstützung, nur Anfragen, die allein die Custom Firmware sendet (Setup-Seite, Update-Prüfung der ESP32-Custom-Firmware), werden weiter hier beantwortet und nie an die Cloud weitergegeben"
+            },
+            "cfw_settings_sync": {
+                "label": "Tag- und Box-Einstellungen abgleichen",
+                "description": "Tonie-Profile, Event-Tags und Box-Einstellungen an die Box senden und Änderungen an der Box übernehmen"
+            },
+            "cfw_remote_control": {
+                "label": "Fernsteuerung",
+                "description": "Fernsteuerbefehle über die Log-Verbindung der Box erlauben"
+            },
+            "cfw_show_tag_settings": {
+                "label": "CFW-Tonie-Einstellungen anzeigen",
+                "description": "Die Einstellungen der Custom Firmware (Profil, Event-Tag) beim Bearbeiten eines Tonies anzeigen. Wird einmalig eingeschaltet, wenn sich die erste Box mit Custom Firmware meldet"
+            },
+            "cfw_show_box_settings": {
+                "label": "CFW-Box-Einstellungen anzeigen",
+                "description": "Die Box-Einstellungen der Custom Firmware anzeigen. Sie ersetzen die Lautstärke-Limits in 25-%-Schritten und 'Klapsen zum Springen'; Boxen ohne Custom Firmware bekommen diese dann daraus abgeleitet. Wird einmalig eingeschaltet, wenn sich die erste Box mit Custom Firmware meldet"
+            },
+            "cfw_show_battery": {
+                "label": "Akku anzeigen",
+                "description": "In der Boxliste die zuletzt gemeldete Akkuspannung der Box anzeigen und ob sie auf der Ladestation steht (Custom Firmware mit Akkumeldung)"
+            },
+            "cfw_battery_log": {
+                "label": "Akku-Protokoll",
+                "description": "Jede Akkumeldung der Box an cfw/battery/<box>.csv im Konfigurationsverzeichnis anhängen, für eine spätere Ladestandsanzeige"
+            },
+            "cfw_setup_page_update": {
+                "label": "Setup-Seite aktualisieren",
+                "description": "Die Setup-Seite der Firmware, die eine Box gerade ausführt, oder die Standard-Setup-Seite an Boxen mit Custom Firmware ausliefern; aus: die Seite auf der Karte der Box bleibt, wie sie ist"
+            },
+            "cfw_event_image": {
+                "label": "Bild für Event-Tags",
+                "description": "Bild, das bei einem Tonie, der ein Event-Tag ist, statt des Bilds seines Inhalts erscheint"
+            },
+            "cfw_event_notice_language": {
+                "label": "Sprache der Event-Ansage",
+                "description": "Ein Event-Tag spielt keinen Inhalt ab. Eine Box ohne Custom Firmware hört stattdessen eine Ansage in dieser Sprache"
+            },
+            "cfw_force_box_settings": {
+                "label": "CFW-Einstellungen für diese Box anzeigen",
+                "description": "Die Box-Einstellungen der Custom Firmware für diese Box anzeigen, obwohl sie sich noch nicht mit Custom Firmware gemeldet hat"
+            },
+            "cfw_box_speaker_limit": {
+                "label": "Lautstärke-Limit Lautsprecher",
+                "description": "Höchste Lautstärkestufe des Lautsprechers. Die Original-Firmware kennt nur die Stufen 6, 9, 12 und 15 (25/50/75/100 %): Boxen ohne Custom Firmware bekommen die nächstgelegene davon"
+            },
+            "cfw_box_headphone_limit": {
+                "label": "Lautstärke-Limit Kopfhörer",
+                "description": "Höchste Lautstärkestufe der Kopfhörer. Die Original-Firmware kennt nur die Stufen 6, 9, 12 und 15 (25/50/75/100 %): Boxen ohne Custom Firmware bekommen die nächstgelegene davon"
+            },
+            "cfw_box_both_ears_off": {
+                "label": "Ausschalten mit beiden Ohren",
+                "description": "Beide Ohren kurz zusammen drücken schaltet die Box aus"
+            },
+            "cfw_box_slap_lock": {
+                "label": "Klaps-Sperre",
+                "description": "Klapse bewirken nichts. Boxen ohne Custom Firmware bekommen 'Klapsen zum Springen' aus"
+            },
+            "cfw_box_tilt_lock": {
+                "label": "Kipp-Sperre",
+                "description": "Kippen spult nicht"
+            },
+            "cfw_box_volume_lock": {
+                "label": "Lautstärke-Sperre",
+                "description": "Ein kurzer Druck auf ein Ohr ändert die Lautstärke nicht"
+            },
+            "cfw_update_enabled": {
+                "label": "Firmware-Update",
+                "description": "Der Box Images der Custom Firmware anbieten"
+            },
+            "cfw_update_channel": {
+                "label": "Update-Kanal",
+                "description": "Welche Firmware-Images die Box nimmt: nur Release oder auch Beta/Alpha"
+            },
+            "cfw_update_mode": {
+                "label": "Update-Auslieferung",
+                "description": "Manuell: Ein Image wird nur ausgeliefert, wenn es der Box zugewiesen ist. Automatisch: Das neueste Image des Kanals wird ausgeliefert"
+            },
+            "cfw_update_target": {
+                "label": "Zugewiesenes Image",
+                "description": "Build-Nummer des dieser Box zugewiesenen Images (manuelle Auslieferung); leer: keins"
+            },
+            "cfw_update_allow_rolled_back": {
+                "label": "Zurückgerolltes Image erneut anbieten",
+                "description": "Ein Image, das die Box zurückgerollt hat, wieder anbieten"
+            },
+            "cfw_firmware_github_repo": {
+                "label": "GitHub-Repository",
+                "description": "owner/name des GitHub-Repositorys, dessen Releases die Box-Firmware enthalten; leer: kein Download"
+            },
+            "cfw_firmware_github_download": {
+                "label": "Automatischer Download",
+                "description": "Welche Images automatisch von GitHub geladen werden"
+            },
+            "cfw_firmware_github_interval": {
+                "label": "Prüfintervall (h)",
+                "description": "Stunden zwischen zwei Prüfungen auf neue Images bei GitHub"
+            },
+            "toniebox2_baby_mode": {
+                "label": "Baby-Modus",
+                "description": "Baby-Modus aktivieren (1 Jahr)."
+            },
+            "toniebox2_lightring_brightness": {
+                "label": "LED-Helligkeit",
+                "description": "Helligkeit des Leuchtrings"
+            },
+            "rtnl_logRaw": {
+                "label": "RTNL loggen (bin)",
+                "description": "Rohdaten des RTNL-Logs aufzeichnen"
+            },
+            "rtnl_logHuman": {
+                "label": "RTNL loggen (csv)",
+                "description": "RTNL-Log in lesbarer Form aufzeichnen"
+            },
+            "rtnl_logRawFile": {
+                "label": "RTNL-bin-Datei",
+                "description": "Dateipfad für das rohe RTNL-Log"
+            },
+            "rtnl_logHumanFile": {
+                "label": "RTNL-csv-Datei",
+                "description": "Dateipfad für das lesbare RTNL-Log"
+            },
+            "pcap_enabled": {
+                "label": "HTTP(S)-Verkehr loggen",
+                "description": "HTTP(S)-Verkehr in eine .pcap-Datei aufzeichnen (braucht Neustart)"
+            },
+            "pcap_filename": {
+                "label": "libpcap-Logdatei",
+                "description": "Dateipfad für das libpcap-Log"
+            },
+            "mqtt_enabled": {
+                "label": "MQTT aktivieren",
+                "description": "MQTT-Client aktivieren"
+            },
+            "mqtt_hostname": {
+                "label": "MQTT-Hostname",
+                "description": "IP oder Hostname des MQTT-Servers"
+            },
+            "mqtt_port": {
+                "label": "MQTT-Port",
+                "description": "Port des MQTT-Servers"
+            },
+            "mqtt_username": {
+                "label": "Benutzername",
+                "description": "MQTT-Benutzername"
+            },
+            "mqtt_password": {
+                "label": "Passwort",
+                "description": "MQTT-Passwort"
+            },
+            "mqtt_identification": {
+                "label": "Client-Kennung",
+                "description": "Client-Kennung"
+            },
+            "mqtt_topic": {
+                "label": "Topic-Präfix",
+                "description": "Topic-Präfix"
+            },
+            "mqtt_qosLevel": {
+                "label": "QoS-Level",
+                "description": "QoS-Level"
+            },
+            "mqtt_retain_will": {
+                "label": "Last Will behalten",
+                "description": "Last-Will-Nachricht als retained senden"
+            },
+            "mqtt_disable_on_error": {
+                "label": "MQTT bei Fehlern abschalten",
+                "description": "MQTT abschalten, wenn zu viele Fehler auftreten"
+            },
+            "mqtt_tls_enabled": {
+                "label": "TLS aktivieren",
+                "description": "TLS/SSL-Verschlüsselung für die MQTT-Verbindung aktivieren"
+            },
+            "mqtt_tls_ca_file": {
+                "label": "CA-Zertifikat",
+                "description": "Pfad zur CA-Zertifikatsdatei (PEM-Format)"
+            },
+            "mqtt_tls_insecure": {
+                "label": "Prüfung überspringen",
+                "description": "TLS-Zertifikatsprüfung überspringen (unsicher!)"
+            },
+            "mqtt_server_enabled": {
+                "label": "MQTT-Server aktivieren",
+                "description": "Internen MQTT-Server aktivieren"
+            },
+            "mqtt_server_port": {
+                "label": "MQTT-Server-Port",
+                "description": "Port des internen MQTT-Servers"
+            },
+            "mqtt_server_cert_crt": {
+                "label": "Server-Zertifikat",
+                "description": "Pfad zur Zertifikatsdatei des Servers (PEM-Format)"
+            },
+            "mqtt_server_cert_key": {
+                "label": "Server-Schlüssel",
+                "description": "Pfad zur Schlüsseldatei des Servers (PEM-Format)"
+            },
+            "hass_name": {
+                "label": "Home-Assistant-Name",
+                "description": "Name in Home Assistant"
+            },
+            "hass_id": {
+                "label": "Eindeutige ID",
+                "description": "Eindeutige ID dieses Geräts"
+            },
+            "tonie_json_cache_images": {
+                "label": "Bilder zwischenspeichern",
+                "description": "Bilder der Figuren lokal zwischenspeichern"
+            },
+            "tonie_json_cache_preload": {
+                "label": "Alle Bilder vorladen",
+                "description": "Beim Start alle Figurenbilder herunterladen. Beim ersten Start von teddyCloud dauert das einige Minuten."
+            },
+            "tonie_json_custom_backup_keep": {
+                "label": "Backups der eigenen JSON",
+                "description": "Wie viele datierte Backups von tonies.custom.json behalten werden (0 schaltet das Aufräumen aus)."
+            },
+            "debug_web_pcm_encode_console_url": {
+                "label": "PCM-Konsolen-URL",
+                "description": "Speichert das PCM der Kodierung im Browser zwischen und gibt einen Download-Link in der Browser-Konsole aus."
+            }
+        },
+        "groups": {
+            "log": "Logging",
+            "core": "HTTP-Server",
+            "core_server": "Server-Ports",
+            "core_server_cert": "HTTPS-Server-Zertifikate",
+            "core_server_cert_file": "Zertifikatsdateien",
+            "core_server_cert_data": "Zertifikatsdaten",
+            "core_server_cert_tb2": "HTTPS-Server-Zertifikate (TB2)",
+            "core_server_cert_tb2_file": "Zertifikatsdateien (TB2)",
+            "core_server_cert_tb2_data": "Zertifikatsdaten (TB2)",
+            "core_client_cert": "Cloud-Client-Zertifikate",
+            "core_client_cert_file": "Zertifikatsdateien",
+            "core_client_cert_data": "Zertifikatsdaten",
+            "core_client_cert_fake": "Fake-Client-Zertifikate",
+            "core_client_cert_fake_file": "Fake-Zertifikatsdateien",
+            "core_client_cert_fake_data": "Zertifikatsdaten",
+            "security_mit": "Schutz vor unerwünschtem Zugriff",
+            "internal": "Intern",
+            "cloud": "Cloud",
+            "encode": "TAF-Kodierung",
+            "frontend": "Weboberfläche",
+            "toniebox": "Toniebox",
+            "cfw": "Custom Firmware",
+            "cfw_box": "Custom Firmware Funktionen",
+            "cfw_update": "Firmware-Update",
+            "cfw_firmware": "Firmware-Download",
+            "toniebox2": "Toniebox 2",
+            "rtnl": "RTNL-Log",
+            "pcap": "libpcap-Paketlog",
+            "mqtt": "MQTT",
+            "mqtt_server": "MQTT-Server",
+            "hass": "Home Assistant",
+            "tonie_json": "Tonie JSON",
+            "debug": "Debug",
+            "debug_web": "Weboberfläche",
+            "mqtt_server_cert": "Zertifikat"
+        },
+        "derivedFromCfw": "Abgeleitet aus den Custom Firmware Funktionen (gerundet auf 25/50/75/100 %). Mit „Overlay“ bekommt diese Box einen eigenen Wert."
     },
     "teddycloud": {
         "newVersionAvailable": "Es ist eine neue Version verfügbar!",
         "newVersionDetailsAvailable": "Du verwendest nicht die neueste TeddyCloud-Version. Bitte aktualisiere, um alle Vorteile der neuesten Veröffentlichung zu erhalten!",
         "newVersionDetailsAvailableDevelop": "Du verwendest nicht die neueste TeddyCloud-Develop-Version. Bitte aktualisiere, um alle Vorteile der neuesten Develop-Version zu erhalten!",
-        "newVersionDetailsAvailableReleaseCandidate": "Du verwendest nicht die neueste TeddyCloud-Release-Kandidaten-Version. Bitte aktualisiere, um alle Vorteile der neuesten Release-Kandidaten-Version zu erhalten!",
         "newVersionShort": "Update verfügbar",
         "openNewVersionInGithub": "Neueste Version auf GitHub öffnen"
     },
@@ -1181,19 +2221,6 @@
             "recheck": "Überprüfen",
             "status": "Status",
             "troubleShooting": "Fehlerbehebung"
-        },
-        "boxCertificate": {
-            "nextConnection": "Der Status wird bei der nächsten Verbindung der Box aktualisiert.",
-            "pin": "Gepinntes Zertifikat (SHA-256)",
-            "presented": "Vorgezeigtes Zertifikat (SHA-256)",
-            "status": "Status",
-            "statusText": {
-                "mismatch": "Anderes Zertifikat als das gepinnte!",
-                "none": "Noch nicht geprüft",
-                "pinned": "Gepinntes Zertifikat",
-                "trusted": "Zertifikat von TeddyCloud ausgestellt"
-            },
-            "title": "Zertifikatsprüfung"
         },
         "boxFlashingCommon": {
             "adguard": {
@@ -1405,7 +2432,6 @@
             },
             "applyingPatches": "Patches anwenden",
             "applyingPatchesSection": {
-                "altPortHint": "Wenn du einen Port-Patch erstellt hast, lege ihn ebenfalls nach /revvox/boot/patch/ und ergänze \"altPort.custom\" in der Liste der Patches.",
                 "examplengCFGJsonCollapse": {
                     "collapseTitle": "Beispiel \"ngCfg.json\" mit dem Patch \"altUrl.custom.305\" unter Verwendung von \"ofw2\""
                 },
@@ -1447,7 +2473,8 @@
                     "waitForPressDesc": "Wartet beim Start auf einen Druck auf das Ohr mit einer blinkenden Sequenz (blau, grün, cyan, schwarz)",
                     "waitTimeoutInSDesc": "Wartezeit in Sekunden für waitForPress, falls kein Druck auf das Ohr (Schlafmodus)",
                     "watchdogDesc": "Halte den Watchdog beim Start der Firmware aktiviert (wenn das Booten fehlschlägt, startet die Box neu)"
-                }
+                },
+                "altPortHint": "Wenn du einen Port-Patch erstellt hast, lege ihn ebenfalls nach /revvox/boot/patch/ und ergänze \"altPort.custom\" in der Liste der Patches."
             },
             "applyingPatchesWithNgCfgJson": "Patches mit ngCfg.json anwenden",
             "applyingPatchesWithNgCfgJsonLink": "Hier findest du die Anleitung",
@@ -1470,10 +2497,13 @@
             "connectToTonieboxProceed": "Jetzt bist du bereit, weiterzumachen!",
             "connectToTonieboxText": "Die grüne LED auf der Hauptplatine der Toniebox sollte dauerhaft leuchten (ohne zu blinken). Falls dies nicht der Fall ist, sind deine Verbindungen möglicherweise locker oder falsch. Trenne den Programmer, überprüfe alle Verbindungen sorgfältig und versuche es erneut. Wenn du mit dünnen Drähten arbeitest, könntest du Heißkleber verwenden, um sie zu fixieren und Bewegungen zu verhindern. Stelle außerdem sicher, dass die Toniebox über das Ladegerät mit Strom versorgt wird.",
             "connectToTonieboxTextUart": "Stelle sicher, dass der UART auf 3,3V konfiguriert ist, bevor du den UART-Programmer über USB mit deinem Computer verbindest.",
-            "createHostNamePatch": "Erstelle altUrl.custom.305.patch",
-            "createPortPatch": "Erstelle altPort.custom.patch",
+            "createPatch": "Erstelle altUrl.custom.305.patch",
             "customPortPatch": "Optional: Port-Patch erstellen (altPort.custom.json)",
             "customPortPatchHint": "Nur nötig, wenn die Box TeddyCloud über einen anderen Port als 443 erreichen soll, z. B. über einen Proxy, der nach Port verteilt. Der Patch funktioniert mit den Firmware-Versionen 3.1.0 BF2, 3.3.0 und 3.4.0. hackiebox-ng bringt bereits altPort.json für Port 10443 mit; ein eigener Patch ist nur für einen anderen Port nötig. CC3235-Boxen und die Toniebox 2 lassen sich nicht patchen: Sie verbinden sich immer mit Port 443.",
+            "hintPatchPort": "Gib den Port ein, mit dem sich die Box verbinden soll, und klicke dann auf 'Erstelle altPort.custom.patch'. Der Patch wird danach automatisch heruntergeladen.",
+            "port": "TeddyCloud-Port:",
+            "portInvalid": "Der Port muss zwischen 1 und 65535 liegen.",
+            "createPortPatch": "Erstelle altPort.custom.patch",
             "customUrlPatch": "Erstelle einen benutzerdefinierten URL-Patch (altUrl.custom.305.json)",
             "customUrlPatchHint": "Bitte erstelle diesen Patch nur, wenn die vordefinierten Patches altUrl.tc.fritz.box.json und altUrl.305.json mit deiner aktuellen TeddyCloud-Installation nicht funktionieren. Wenn sie deinen Anforderungen entsprechen, kannst du mit 'Weiter' fortfahren.",
             "dedicatedUart": "Dedizierter UART",
@@ -1496,7 +2526,6 @@
             "hint": "Es gibt derzeit keine direkte Unterstützung, um deine CC3200 Toniebox mit TeddyCloud zu flashen, aber hier findest du eine Schritt-für-Schritt-Anleitung:",
             "hint2": "Bitte folge dann dem CC3200-Pfad:",
             "hintPatchHost": "Gib den Hostnamen deiner TeddyCloud-Instanz ein und klicke dann auf 'Erstelle altUrl.custom.305.patch'. Der Patch wird danach automatisch heruntergeladen.",
-            "hintPatchPort": "Gib den Port ein, mit dem sich die Box verbinden soll, und klicke dann auf 'Erstelle altPort.custom.patch'. Der Patch wird danach automatisch heruntergeladen.",
             "hostname": "TeddyCloud-Hostname:",
             "hostnameTooLong": "Der Hostname darf nicht länger als 12 Zeichen sein.",
             "installBootloader": "Installiere den HackieboxNG Custom Bootloader",
@@ -1563,8 +2592,6 @@
             "next": "Weiter",
             "patches": "Patches",
             "patchesMoreInformationLink": "Weitere Informationen zu benutzerdefinierten Patches",
-            "port": "TeddyCloud-Port:",
-            "portInvalid": "Der Port muss zwischen 1 und 65535 liegen.",
             "predefinedUrlPatches": "Vordefinierte URL-Patches",
             "predefinedUrlPatchesIntro": "Für CC3200-Boxen wird empfohlen, einen altUrl-Patch zu verwenden. HackieboxNG bringt zwei vordefinierte altUrl-Patches bereits mit:",
             "previous": "Zurück",
@@ -1640,6 +2667,7 @@
             "locateFlashMemoryText": "Identifiziere den IS25LP032D-Flash-Speicher-Chip auf der Platine; er befindet sich rechts von der Ladestation.",
             "navigationTitle": "CC3235",
             "next": "Weiter",
+            "portHint": "CC3235-Boxen verbinden sich immer mit Port 443: Für sie gibt es keinen Port-Patch, TeddyCloud muss also auf Port 443 erreichbar sein (ein Proxy kann sie nur nach IP verteilen).",
             "pico": {
                 "preparation": "Nur erforderlich, wenn du das Flashen mit einem Raspberry Pi Pico durchführen möchtest",
                 "readingFlash": "Flash-Lesen mit Raspberry Pi Pico",
@@ -1647,7 +2675,6 @@
                 "readingFlashText2": "Es wird empfohlen, mehrere Lesevorgänge durchzuführen und die Ergebnisse zu vergleichen.",
                 "writingFlash": "Flashen mit Raspberry Pi Pico"
             },
-            "portHint": "CC3235-Boxen verbinden sich immer mit Port 443: Für sie gibt es keinen Port-Patch, TeddyCloud muss also auf Port 443 erreichbar sein (ein Proxy kann sie nur nach IP verteilen).",
             "previous": "Zurück",
             "serprogFirmwareLink": "Installationsanweisungen hier finden",
             "title": "CC3235 Box Flashing",
@@ -1718,9 +2745,6 @@
                 "chipTypeError": "Chip-Typfehler - Unerwarteter Typ gelesen. Gelesen {{actualtype}}, erwartet {{expectedtype}}. Vorgang abgebrochen, prüfe die Verbindung und versuche es erneut!",
                 "confirmFlashDialog": "Möchtest du deine Toniebox wirklich flashen? Bitte achte auf eine stabile Verbindung und unterbreche den Vorgang nicht!",
                 "confirmFlashDialogHint": "Für eine korrekte Funktionsweise deiner Toniebox ist die angegebene TeddyCloud-Instanz unbedingt notwendig. Falls deine TeddyCloud offline ist, kann deine Toniebox keine neuen Inhalte mehr abrufen!",
-                "confirmResetDialog": "Der ganze Flash der Toniebox wird mit der gewählten Datei überschrieben. Nimm nur die Sicherung genau dieser Box. Nicht unterbrechen und die Verbindung nicht trennen.",
-                "resetOtherBox": "Die Datei ist die Sicherung der Box {{file}}, angeschlossen ist die Box {{box}}. Diese Box bekommt damit die Identität der Box {{file}}. Trotzdem schreiben?",
-                "resetNotWritten": "Nichts geschrieben.",
                 "confirmFlashModal": "Toniebox mit gepatchter Firmware flashen",
                 "connected": "Verbunden",
                 "connectESPCollapseTitle": "Hilfe: UART mit Toniebox verbinden",
@@ -1766,9 +2790,8 @@
                 "hintESP32FirmwareFlashed": "Das Patchen ist abgeschlossen. Trenne die Toniebox vom UART, entferne den Kurzschluss von J100 und starte die Box neu. Sie sollte sich jetzt mit TeddyCloud verbinden können!",
                 "hintESP32FirmwareReseted": "Das Zurücksetzen sollte abgeschlossen sein. Bitte trenne die Toniebox vom UART, entferne den Kurzschluss von J100 und starte die Box neu. Sie sollte nicht mehr mit deinem Teddycloud verbunden sein. Führe einen Frische-Check durch, um zu testen, ob alles einwandfrei funktioniert.",
                 "hintFlashESP32RevvoxFlasher": "Klicke auf „ESP32 flashen“, wähle falls nötig den COM-Port aus und warte, bis der Schritt abgeschlossen ist!",
-                "hintPatchFlash": "Um das ausgewählte / gelesene Flash mit dem dem CA-Zertifikat deiner TeddyCloud zu versehen und ggf. weitere Anpassungen wie Hostname und Port der TeddyCloud und/oder der WiFi-Zugangsdaten vorzunehmen, klicke nach Eingabe auf \"Patch\" oder gehe ohne Patching direkt zum nächsten Schritt. ",
+                "hintPatchFlash": "Um das ausgewählte / gelesene Flash mit dem dem CA-Zertifikat deiner TeddyCloud zu versehen und ggf. weitere Anpassungen wie Hostname der TeddyCloud und/oder der WiFi-Zugangsdaten vorzunehmen, klicke nach Eingabe auf \"Patch\" oder gehe ohne Patching direkt zum nächsten Schritt. ",
                 "hintPatchHost": "Gib den gewünschten Hostnamen deiner TeddyCloud-Instanz ein.",
-                "hintPatchPort": "Port, mit dem sich die Box verbindet. Lass 443 stehen, außer die Box soll TeddyCloud über einen anderen Port erreichen, z. B. über einen Proxy, der nach Port verteilt. CC3235-Boxen und die Toniebox 2 lassen sich nicht patchen: Sie verbinden sich immer mit Port 443.",
                 "hintPatchWifi": "Gib optional die WiFi Zugangsdaten für deine Toniebox ein. Bitte nur setzen, wenn es wirklich nötig ist - normalerweise, wenn deine Toniebox kurz vor dem Patchen mit deinem WLAN verbunden war, ist dies nicht erforderlich.",
                 "hintReadESP32ImportFlash": "Trenne jetzt die Stromversorgung deiner Toniebox. Stelle sicher, dass dein UART im 3,3-V-Modus arbeitet. Verbinde dein UART mit dem PC und der Toniebox. Überbrücke die J100-Lötpunkte. Schließe danach die Toniebox wieder an die Stromversorgung an. Klicke auf „Flash auslesen“ oder „Datei laden“ und wähle dann den COM-Port aus. Warte anschließend, bis der Schritt abgeschlossen ist!",
                 "hintSaveLog": "Bitte speichere die Protokollausgabe in eine Datei für weitere Analyse bei Problemen.",
@@ -1776,6 +2799,9 @@
                 "hostname": "TeddyCloud-Hostname:",
                 "hostnameSettings": "Hostname TeddyCloud",
                 "hostnameTooLong": "Wenn du später eine CC3200 Toniebox verbinden willst, darf der Hostname maximal 12 Zeichen haben (Firmware-Limit).",
+                "hintPatchPort": "Port, mit dem sich die Box verbindet. Lass 443 stehen, außer die Box soll TeddyCloud über einen anderen Port erreichen, z. B. über einen Proxy, der nach Port verteilt. CC3235-Boxen und die Toniebox 2 lassen sich nicht patchen: Sie verbinden sich immer mit Port 443.",
+                "port": "TeddyCloud-Port:",
+                "portInvalid": "Der Port muss zwischen 1 und 32767 liegen.",
                 "importanceBackup": "Bevor du Änderungen an deiner Toniebox vornimmst, lade eine Kopie der Original-Firmware herunter und speichere sie sicher. So kannst du deine Toniebox im Notfall jederzeit auf den Werkszustand zurücksetzen. Speichere sie an mehreren Orten, zum Beispiel auf deinem Hauptrechner oder Laptop, einem externen Laufwerk oder USB-Stick und/oder einem vertrauenswürdigen Cloud-Dienst (z. B. Google Drive, Dropbox, OneDrive). Speichere deine einzige Kopie niemals nur auf dem TeddyCloud-Server.",
                 "infoTable": "ESP32 info",
                 "invalidFlashData": "Der ausgelesene / geladene Flash besteht nur aus 0x00 oder 0xFF! Bitte überprüfe die Verbindung oder die Datei und versuche es erneut!",
@@ -1791,8 +2817,6 @@
                 "patchingFlashImage": "Flash-Image wird gepatcht...",
                 "patchingSuccessful": "Patchen erfolgreich, bereit zum Flashen von {{size}} MiB",
                 "payloadReceived": "Payload empfangen",
-                "port": "TeddyCloud-Port:",
-                "portInvalid": "Der Port muss zwischen 1 und 32767 liegen.",
                 "portOpenFailedInUse": "Port konnte nicht geöffnet werden. Bereits in Gebrauch?",
                 "preparingFlash": "Vorbereitung von {{size}} MiB Flash",
                 "previous": "Zurück",
@@ -1907,7 +2931,20 @@
             "uploadTonieboxCertificates": "Zertifikate für Toniebox{{name}} hochladen"
         },
         "warningUseAtYourOwnRisk": "Warnung: Nutzung auf eigene Gefahr!",
-        "warningUseAtYourOwnRiskText": "Das Flashen deiner Toniebox mit einer modifizierten Firmware führt zum Erlöschen der Garantie und kann deine Box unbrauchbar machen. Bitte folge den Anweisungen sorgfältig und stelle sicher, dass du die damit verbundenen Risiken verstehst."
+        "warningUseAtYourOwnRiskText": "Das Flashen deiner Toniebox mit einer modifizierten Firmware führt zum Erlöschen der Garantie und kann deine Box unbrauchbar machen. Bitte folge den Anweisungen sorgfältig und stelle sicher, dass du die damit verbundenen Risiken verstehst.",
+        "boxCertificate": {
+            "title": "Zertifikatsprüfung",
+            "status": "Status",
+            "presented": "Vorgezeigtes Zertifikat (SHA-256)",
+            "pin": "Gepinntes Zertifikat (SHA-256)",
+            "nextConnection": "Der Status wird bei der nächsten Verbindung der Box aktualisiert.",
+            "statusText": {
+                "none": "Noch nicht geprüft",
+                "trusted": "Zertifikat von TeddyCloud ausgestellt",
+                "pinned": "Gepinntes Zertifikat",
+                "mismatch": "Anderes Zertifikat als das gepinnte!"
+            }
+        }
     },
     "tonies": {
         "addNewCustomTonie": "Neues Modell anlegen",
@@ -1981,7 +3018,6 @@
             "title": "Content",
             "toniePicture": "Tonie Bild"
         },
-        "corruptHint": "Die Audiodatei ist beschädigt. Öffne die Informationen, um sie erneut aus der Cloud herunterzuladen.",
         "currentPath": "Aktueller Pfad: ",
         "customEditor": {
             "actions": {
@@ -2098,7 +3134,6 @@
                 "fewerNamesTitle": "Die letzten Tracks der Datei haben keinen Namen",
                 "moreNamesDescription": "Die zusätzlichen Namen werden gespeichert und aufgelistet, haben aber keine Position in der Datei. Der Info-Dialog kann dann nicht zu einzelnen Tracks springen.",
                 "moreNamesTitle": "Mehr Namen als Tracks in der Datei ({{tracks}})",
-                "move": "Ziehen, um die Reihenfolge zu ändern",
                 "notInFile": "Zusätzliche Namen ohne Track in der Datei:"
             },
             "unsaved": "{{count}} ungespeicherte Änderung(en)",
@@ -2152,6 +3187,7 @@
             "clearList": "Liste leeren",
             "encode": "Konvertieren",
             "encoding": "Kodierung",
+            "errorFileProcessing": "Fehler bei der Verarbeitung der Audiodatei: ",
             "filename": "Dateiname",
             "loading": "Laden...",
             "loadingWasmEncoder": "WASM-Encoder wird geladen...",
@@ -2159,6 +3195,7 @@
             "navigationTitle": "Audio Encoder",
             "processing": "Verarbeitung läuft...",
             "processingDetails": "Dateien werden in \"{{file}}\" kodiert...",
+            "processingError": "Fehler bei der Verarbeitung!",
             "removeFile": "Datei entfernen",
             "saveAs": "Datei speichern unter",
             "serverSideEncoding": "Encoding auf dem Server",
@@ -2298,7 +3335,6 @@
             "titleSelect": "Bild auswählen"
         },
         "infoModal": {
-            "corrupt": "Beschädigt:",
             "download": "Download TAF als *.ogg",
             "exists": "Existiert:",
             "model": "Modell:",
@@ -2307,14 +3343,21 @@
             "valid": "Gültig:",
             "yes": "Ja"
         },
+        "tafDownload": {
+            "asOneFile": "Als eine *.ogg-Datei herunterladen",
+            "downloadCount": "{{count}} Tracks als *.ogg herunterladen",
+            "downloadOne": "1 Track als *.ogg herunterladen",
+            "duration": "Zeit",
+            "modalTitle": "Tracks als *.ogg herunterladen",
+            "selectAll": "Alle Tracks auswählen",
+            "selectedCount": "{{selected}} von {{total}} ausgewählt",
+            "track": "Track",
+            "unnamedTrack": "Track {{number}}"
+        },
         "informationModal": {
             "hideTag": "Tonie/Tag ausblenden",
             "ok": "OK",
-            "redownload": "Erneut herunterladen",
-            "redownloadConfirm": "Die lokale Datei durch einen neuen Download aus der Cloud ersetzen?",
-            "unknownModel": "Unbekanntes Model",
-            "verifyFile": "Datei prüfen",
-            "verifyFileHint": "Liest die ganze Audiodatei und prüft SHA1-Hash und Länge. Kann eine Weile dauern."
+            "unknownModel": "Unbekanntes Model"
         },
         "lastPlayedOnModal": {
             "lastPlayedOn": "Zuletzt gepielter Tonie",
@@ -2345,10 +3388,6 @@
             "downloadingDetails": "\"{{model}}\" [{{ruid}}] wird heruntergeladen...",
             "errorDuringDownload": "Fehler beim Herunterladen im Hintergrund",
             "errorDuringDownloadDetails": "Fehler beim Hintergrund-Download von \"{{model}}\" [{{ruid}}]: ",
-            "errorDuringRedownload": "Fehler beim erneuten Herunterladen",
-            "errorDuringRedownloadDetails": "Fehler beim erneuten Herunterladen von \"{{model}}\" [{{ruid}}]: ",
-            "errorDuringVerify": "Fehler bei der Prüfung",
-            "errorDuringVerifyDetails": "Fehler bei der Prüfung von \"{{model}}\" [{{ruid}}]: ",
             "errorFetchingUpdatedCard": "Fehler beim Abrufen der aktualisierten Karte!",
             "errorFetchingUpdatedCardDetails": "Fehler beim Abrufen der aktualisierten Karte für \"{{model}}\" [{{ruid}}]: ",
             "filterDeleted": "Filter gelöscht",
@@ -2367,10 +3406,6 @@
             "liveEnabledDetails": "Live-Flag für \"{{model}}\" [{{ruid}}] aktiviert",
             "noFilterFound": "Kein Filter gefunden",
             "noFilterFoundDetails": "Kein Filter mit dem Namen {{name}} wurde gefunden",
-            "redownloadedFile": "Datei erneut heruntergeladen",
-            "redownloadedFileDetails": "\"{{model}}\" [{{ruid}}] wurde erneut aus der Cloud heruntergeladen",
-            "redownloading": "Lade erneut herunter...",
-            "redownloadingDetails": "Lade \"{{model}}\" [{{ruid}}] erneut aus der Cloud herunter...",
             "setToEmptyValue": "leer",
             "setTonieToModelFailed": "Konnte Tonie-Modell nicht ändern!",
             "setTonieToModelFailedDetails": "Konnte Tonie-Modell für [{{ruid}}] nicht ändern: ",
@@ -2379,11 +3414,7 @@
             "setTonieToSourceFailed": "Konnte Tonie-Quelle nicht ändern!",
             "setTonieToSourceFailedDetails": "Konnte Tonie-Quelle für [{{ruid}}] nicht ändern: ",
             "setTonieToSourceSuccessful": "Tonie-Quelle erfolgreich gesetzt!",
-            "setTonieToSourceSuccessfulDetails": "Tonie-Quelle auf {{selectedSource}} für [{{ruid}}] gesetzt",
-            "verifiedCorrupt": "Datei ist beschädigt",
-            "verifiedCorruptDetails": "Die Audiodatei von \"{{model}}\" [{{ruid}}] hat die vollständige Prüfung nicht bestanden. Lade sie erneut aus der Cloud herunter.",
-            "verifiedValid": "Datei ist gültig",
-            "verifiedValidDetails": "Die Audiodatei von \"{{model}}\" [{{ruid}}] hat die vollständige Prüfung bestanden"
+            "setTonieToSourceSuccessfulDetails": "Tonie-Quelle auf {{selectedSource}} für [{{ruid}}] gesetzt"
         },
         "navigationTitle": "Tonies",
         "noData": "Keine Tonies/benutzerdefinierten Tags gefunden.",
@@ -2417,17 +3448,6 @@
         "system-sounds": {
             "navigationTitle": "System Sounds",
             "title": "System Sounds"
-        },
-        "tafDownload": {
-            "asOneFile": "Als eine *.ogg-Datei herunterladen",
-            "downloadCount": "{{count}} Tracks als *.ogg herunterladen",
-            "downloadOne": "1 Track als *.ogg herunterladen",
-            "duration": "Zeit",
-            "modalTitle": "Tracks als *.ogg herunterladen",
-            "selectAll": "Alle Tracks auswählen",
-            "selectedCount": "{{selected}} von {{total}} ausgewählt",
-            "track": "Track",
-            "unnamedTrack": "Track {{number}}"
         },
         "tafHeaderInvalid": "Ungültige TAF",
         "tafHeaderOf": "TAF-Header von ",
@@ -2507,7 +3527,6 @@
             "customImageTitle": "Gib einen Titel ein, der gedruckt werden soll",
             "customImageUpload": "Temporäres Bild hinzufügen (ohne Library)",
             "diameter": "Innendurchmesser",
-            "downloadPdf": "PDF herunterladen",
             "empty": "Leer - Bitte wähle zuerst Tonies oder Tags aus oder füge ein eigenes Bild hinzu!",
             "episodes": "Episoden",
             "fontFamily": "Schriftart",
@@ -2592,7 +3611,6 @@
                 "customFilterHelp": {
                     "fields": {
                         "claimed": "Ob dieser Tonie beansprucht wurde (true/false).",
-                        "corrupt": "Ob die Audiodatei die vollständige Prüfung nicht bestanden hat (true/false).",
                         "episode": "Der Name der Episode des Tonies.",
                         "exists": "Ob der Tonie existiert (true/false).",
                         "hasCloudAuth": "Ob der Tonie Cloud-Zugriff hat (true/false).",
