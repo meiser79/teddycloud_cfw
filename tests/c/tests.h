@@ -34,3 +34,7 @@ void test_range_ext(void);
 void test_os_task_ends_without_its_stack(void);
 void test_os_task_has_a_big_stack(void);
 void test_mpi_prime(void);
+void test_cfw_battery_model_curve(void);
+void test_cfw_battery_model_report(void);
+void test_cfw_battery_model_learns(void);
+void test_cfw_battery_model_start(void);
