@@ -64,6 +64,15 @@ static const test_case_t tests[] = {
     {"os_task_ends_without_its_stack", test_os_task_ends_without_its_stack},
     {"os_task_has_a_big_stack", test_os_task_has_a_big_stack},
     {"mpi_prime", test_mpi_prime},
+    {"web_auth_totp", test_web_auth_totp},
+    {"web_auth_base32", test_web_auth_base32},
+    {"web_auth_password", test_web_auth_password},
+    {"web_auth_seal", test_web_auth_seal},
+    {"web_auth_ip", test_web_auth_ip},
+    {"web_auth_ip_resolve", test_web_auth_ip_resolve},
+    {"web_acl_patterns", test_web_acl_patterns},
+    {"web_acl_decisions", test_web_acl_decisions},
+    {"web_acl_paths", test_web_acl_paths},
 };
 
 int main(void)

@@ -38,7 +38,17 @@ HttpRangeResult httpExtResolveRange(const HttpRangeHeader *range, uint32_t size,
     char userAgent[128 + 1];                    \
     char ifRange[HTTP_SERVER_IFRANGE_MAX_LEN + 1]; \
     HttpRangeHeader Range;                      \
-    uint32_t cfwBuild; /* X-CFW-Build: build of the custom firmware, 0: none */
+    uint32_t cfwBuild;      /* X-CFW-Build: build of the custom firmware, 0: none */ \
+    uint32_t cfwRolledBack; /* X-CFW-Rolled-Back: build the last trial start rolled back, 0: none */ \
+    /* headers of the web UI login (see handler_web_auth.c), parsed in full */ \
+    char webSessionCookie[64 + 1];     /* value of the tc_web_session cookie */ \
+    char webSessionCookieHost[64 + 1]; /* value of the __Host-tc_web_session cookie */ \
+    char hostFull[128 + 1];            /* Host header, not truncated like host */ \
+    char origin[128 + 1];              \
+    char secFetchSite[24 + 1];         \
+    char forwardedFor[256 + 1];        /* X-Forwarded-For, the rightmost part if longer */ \
+    char forwardedProto[16 + 1];       \
+    char forwardedHost[128 + 1];
 
 #define HTTP_RESPONSE_PRIVATE_HEADER_FIELDS \
     const char *contentRange;
