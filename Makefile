@@ -859,12 +859,12 @@ TEST_C_CFLAGS := -I include -I src/cyclone/common -I src/cyclone/cyclone_tcp -I 
 TEST_C_CRYPTO_SRC := cyclone/cyclone_crypto/hash/sha1.c cyclone/cyclone_crypto/hash/sha256.c cyclone/cyclone_crypto/mac/hmac.c cyclone/cyclone_crypto/kdf/pbkdf.c cyclone/cyclone_crypto/cipher/aes.c cyclone/cyclone_crypto/aead/gcm.c cyclone/common/cpu_endian.c
 
 .PHONY: test_c
-test_c:
+test_c: $(PROTO_H_FILES)
 	$(QUIET)$(ECHO) "[ ${CYAN}TEST${NC} ] Build and run C unit tests"
 	$(QUIET)mkdir -p $(BIN_DIR)
 	$(QUIET)$(CC) $(TEST_C_CFLAGS) -DosCreateTask=osCreateTask_upstream -c -o $(BIN_DIR)/test_c_os_port_posix.o $(SRC_DIR)/cyclone/common/os_port_posix.c
 	$(QUIET)$(CC) $(TEST_C_CFLAGS) -O2 -DmpiCheckProbablePrime=mpiCheckProbablePrime_upstream -c -o $(BIN_DIR)/test_c_mpi.o cyclone/cyclone_crypto/mpi/mpi.c
-	$(QUIET)$(CC) $(TEST_C_CFLAGS) -Wl,--gc-sections -o $(BIN_DIR)/test_c $(TEST_C_SRC) $(SRC_DIR)/os_ext.c $(SRC_DIR)/str_ext.c $(SRC_DIR)/fs_ext.c cyclone/common/fs_port_posix.c cyclone/common/date_time.c $(SRC_DIR)/esp32_port.c $(SRC_DIR)/platform/platform_linux.c $(BIN_DIR)/test_c_os_port_posix.o $(BIN_DIR)/test_c_mpi.o cyclone/cyclone_crypto/mpi/mpi_misc.c $(SRC_DIR)/mpi_prime.c $(SRC_DIR)/box_cert.c $(SRC_DIR)/zip_writer.c $(SRC_DIR)/error_text.c $(SRC_DIR)/range_ext.c $(SRC_DIR)/cfw_format.c $(SRC_DIR)/cfw_battery_model.c $(SRC_DIR)/web_auth_crypto.c $(SRC_DIR)/web_auth_net.c $(SRC_DIR)/web_acl_core.c $(TEST_C_CRYPTO_SRC)
+	$(QUIET)$(CC) $(TEST_C_CFLAGS) -I src/proto -I include/protobuf-c -Wl,--gc-sections -o $(BIN_DIR)/test_c $(TEST_C_SRC) $(SRC_DIR)/os_ext.c $(SRC_DIR)/str_ext.c $(SRC_DIR)/fs_ext.c cyclone/common/fs_port_posix.c cyclone/common/date_time.c $(SRC_DIR)/esp32_port.c $(SRC_DIR)/platform/platform_linux.c $(BIN_DIR)/test_c_os_port_posix.o $(BIN_DIR)/test_c_mpi.o cyclone/cyclone_crypto/mpi/mpi_misc.c $(SRC_DIR)/mpi_prime.c $(SRC_DIR)/box_cert.c $(SRC_DIR)/zip_writer.c $(SRC_DIR)/error_text.c $(SRC_DIR)/range_ext.c $(SRC_DIR)/cfw_format.c $(SRC_DIR)/cfw_battery_model.c $(SRC_DIR)/web_auth_crypto.c $(SRC_DIR)/web_auth_net.c $(SRC_DIR)/web_acl_core.c $(TEST_C_CRYPTO_SRC)
 	$(QUIET)$(BIN_DIR)/test_c
 
 .PHONY: test
