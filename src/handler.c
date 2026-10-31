@@ -1231,6 +1231,10 @@ void setLastRuid(char ruid[17], settings_t *settings)
         tonieInfo->json.hide = false;
         tonieInfo->json._updated = true;
     }
+    if (get_settings() != settings)
+    {
+        content_json_add_box(&tonieInfo->json, settings->internal.overlayUniqueId);
+    }
     saveTonieInfo(tonieInfo, true);
     freeTonieInfo(tonieInfo);
 }
@@ -1246,25 +1250,30 @@ char *getLibraryCachePathNoCreate(settings_t *settings, uint32_t audioId, bool_t
     {
         libraryPathPrefix = settings->internal.librarydirfull;
     }
-    return custom_asprintf("%s/by/audioID/%" PRIu32 ".taf", libraryPathPrefix, audioId);
+    const char *cacheDir = settings->cloud.cacheToLibraryDir;
+    if (osStrstr(cacheDir, "..") != NULL)
+    {
+        TRACE_WARNING(">> Ignoring cloud.cacheToLibraryDir '%s', it must stay inside the library\r\n", cacheDir);
+        cacheDir = "";
+    }
+    if (cacheDir[0])
+    {
+        return custom_asprintf("%s/%s/%" PRIu32 ".taf", libraryPathPrefix, cacheDir, audioId);
+    }
+    return custom_asprintf("%s/%" PRIu32 ".taf", libraryPathPrefix, audioId);
 }
 
 char *getLibraryCachePath(settings_t *settings, uint32_t audioId, bool_t shortPath)
 {
     char *libraryPath = getLibraryCachePathNoCreate(settings, audioId, shortPath);
-
-    /* create the directories of that path, <prefix>/by and <prefix>/by/audioID */
-    char *libraryBasePath = custom_asprintf("%s", libraryPath);
-    *strrchr(libraryBasePath, '/') = '\0';
-    char *libraryByPath = custom_asprintf("%s", libraryBasePath);
-    *strrchr(libraryByPath, '/') = '\0';
-
-    fsCreateDir(libraryByPath);
-    fsCreateDir(libraryBasePath);
-
-    osFreeMem(libraryByPath);
-    osFreeMem(libraryBasePath);
-
+    if (!shortPath)
+    {
+        /* create the folder of that path */
+        char *libraryBasePath = custom_asprintf("%s", libraryPath);
+        *strrchr(libraryBasePath, '/') = '\0';
+        fsCreateDirEx(libraryBasePath, true);
+        osFreeMem(libraryBasePath);
+    }
     return libraryPath;
 }
 
