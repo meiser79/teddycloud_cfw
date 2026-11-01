@@ -2320,7 +2320,8 @@ error_t handleApiFileUpload(HttpConnection *connection, const char_t *uri, const
             ctx.base.image_owner = connection;
         }
 
-        switch (multipart_handle(connection, &cbr, &ctx))
+        error_t uploadError = multipart_handle(connection, &cbr, &ctx);
+        switch (uploadError)
         {
         case NO_ERROR:
             statusCode = 200;
@@ -2328,6 +2329,7 @@ error_t handleApiFileUpload(HttpConnection *connection, const char_t *uri, const
             break;
         default:
             statusCode = 500;
+            osSnprintf(message, sizeof(message), "upload failed: %s", error2text(uploadError));
             break;
         }
 
