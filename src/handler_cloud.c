@@ -964,6 +964,12 @@ error_t handleCloudContentExt(HttpConnection *connection, const char_t *uri, con
         size_t dataPathLen = osStrlen(client_ctx->settings->internal.datadirfull);
         if (osStrncmp(tonieInfo->contentPath, client_ctx->settings->internal.datadirfull, dataPathLen) == 0)
         {
+            /* If-Range holds the audio id of the part the box has: other content now, the box gets all of it */
+            if (connection->request.ifRange[0] != '\0' && tonieInfo->tafHeader != NULL &&
+                strtoul(connection->request.ifRange, NULL, 10) != tonieInfo->tafHeader->audio_id)
+            {
+                connection->request.Range.valid = FALSE;
+            }
             error_t error = httpExtSendResponseStream(connection, &tonieInfo->contentPath[dataPathLen], (tonieInfo->json._source_type == CT_SOURCE_TAF_INCOMPLETE));
             if (error == ERROR_WRITE_FAILED || error == ERROR_CONNECTION_RESET || error == ERROR_CONNECTION_CLOSING)
             {

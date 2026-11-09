@@ -6,6 +6,7 @@
 #include "cfw_internal.h"
 #include "cloud_request.h"
 #include "debug.h"
+#include "error_text.h"
 #include "esp32_port.h"
 #include "fs_ext.h"
 #include "hash/sha256.h"
@@ -13,7 +14,6 @@
 #include "os_port.h"
 #include "server_helpers.h"
 #include "http_ext.h"
-#include "error_text.h"
 
 /* an image, trailer included, larger than this is refused by the box */
 #define CFW_IMAGE_MAX 212992
@@ -1417,7 +1417,19 @@ static error_t github_get(const char *host, const char *uri, void (*body)(void *
     return err;
 }
 
-/* release: release; prerelease with "alpha" in tag or name: alpha; other prereleases: beta */
+static bool contains_alpha(const char *text)
+{
+    for (; text != NULL && *text != '\0'; text++)
+    {
+        if (osStrncasecmp(text, "alpha", 5) == 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* release: release; prerelease with "alpha" (any case) in tag or name: alpha; other prereleases: beta */
 static uint32_t release_channel(cJSON *release)
 {
     if (!cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(release, "prerelease")))
@@ -1426,8 +1438,7 @@ static uint32_t release_channel(cJSON *release)
     }
     const char *tag = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(release, "tag_name"));
     const char *name = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(release, "name"));
-    bool alpha = (tag && osStrstr(tag, "alpha")) || (name && osStrstr(name, "alpha"));
-    return alpha ? CFW_CHANNEL_ALPHA : CFW_CHANNEL_BETA;
+    return (contains_alpha(tag) || contains_alpha(name)) ? CFW_CHANNEL_ALPHA : CFW_CHANNEL_BETA;
 }
 
 /* the release package (a .zip with "cfw" in its name), else a single image (.bin, one with "cfw" in
@@ -1698,9 +1709,13 @@ cJSON *cfw_github_releases_json(void)
 static void github_task(void *param)
 {
     char message[256];
-    github_update(true, message, sizeof(message));
+    bool failed = github_update(true, message, sizeof(message)) != NO_ERROR;
     TRACE_INFO("CFW: GitHub: %s\r\n", message);
     cfw_lock();
+    if (failed)
+    {
+        osSnprintf(github_message, sizeof(github_message), "%s", message);
+    }
     github_running = false;
     cfw_unlock();
     osDeleteTask(OS_SELF_TASK_ID);

@@ -326,6 +326,8 @@ error_t handleCacheDownload(HttpConnection *connection, const char_t *uri, const
         return httpSendRedirectResponse(connection, 301, entry->original_url);
     }
 
+    /* a cached picture does not change, the browser keeps it instead of loading it on every visit */
+    connection->response.maxAge = 7 * 24 * 3600;
     error_t err = httpExtSendResponseUnsafe(connection, uri, entry->file_path);
     return err;
 }
@@ -703,6 +705,11 @@ error_t httpServerRequestCallback(HttpConnection *connection, const char_t *uri,
                 uri = "/web/index.html";
             }
 
+            /* custom pictures may be replaced under the same name, so the browser keeps them for a while only */
+            if (!strncmp(uri, "/custom_img/", 12))
+            {
+                connection->response.maxAge = 3600;
+            }
             if (!strcmp(uri, "/web/index.html"))
             {
                 char *tc_file = custom_asprintf("%s/web_version.json", client_ctx->settings->internal.basedirfull);
@@ -931,6 +938,7 @@ typedef struct
     FsFileStat crt_stat;
     FsFileStat key_stat;
     systime_t checked;
+    bool failed;
 } web_cert_t;
 
 static web_cert_t web_cert;
@@ -986,7 +994,7 @@ static bool httpServerLoadWebCertificate(TlsContext *tlsContext)
     settings_resolve_dir(&key_full, (char *)key, get_settings()->internal.basedirfull);
     systime_t now = osGetSystemTime();
     bool paths_changed = osStrcmp(crt_full, web_cert.crt_path) != 0 || osStrcmp(key_full, web_cert.key_path) != 0;
-    bool due = paths_changed || web_cert.chain == NULL || timeCompare(now, web_cert.checked + 60000) >= 0;
+    bool due = paths_changed || timeCompare(now, web_cert.checked + 60000) >= 0;
     if (due)
     {
         web_cert.checked = now;
@@ -994,6 +1002,7 @@ static bool httpServerLoadWebCertificate(TlsContext *tlsContext)
         {
             osMemset(&web_cert.crt_stat, 0, sizeof(web_cert.crt_stat));
             osMemset(&web_cert.key_stat, 0, sizeof(web_cert.key_stat));
+            web_cert.failed = false;
         }
         bool crt_changed = web_cert_changed(crt_full, &web_cert.crt_stat);
         bool key_changed = web_cert_changed(key_full, &web_cert.key_stat);
@@ -1007,6 +1016,7 @@ static bool httpServerLoadWebCertificate(TlsContext *tlsContext)
             {
                 web_cert.chain = chain;
                 web_cert.key = pem_key;
+                web_cert.failed = false;
                 TRACE_INFO("Web certificate loaded from '%s'\r\n", crt_full);
             }
             else
@@ -1019,19 +1029,24 @@ static bool httpServerLoadWebCertificate(TlsContext *tlsContext)
                 {
                     osFreeMem(pem_key);
                 }
-                TRACE_ERROR("Web certificate '%s' or key '%s' could not be read, using the server certificate\r\n", crt_full, key_full);
+                if (!web_cert.failed)
+                {
+                    TRACE_ERROR("Web certificate '%s' or key '%s' could not be read, using the server certificate\r\n", crt_full, key_full);
+                }
+                web_cert.failed = true;
             }
             osSnprintf(web_cert.crt_path, sizeof(web_cert.crt_path), "%s", crt_full);
             osSnprintf(web_cert.key_path, sizeof(web_cert.key_path), "%s", key_full);
         }
     }
     bool ok = false;
-    if (web_cert.chain != NULL && web_cert.key != NULL)
+    if (web_cert.chain != NULL && web_cert.key != NULL && !web_cert.failed)
     {
         error_t error = tlsLoadCertificate(tlsContext, 0, web_cert.chain, osStrlen(web_cert.chain), web_cert.key, osStrlen(web_cert.key), NULL);
         if (error)
         {
-            TRACE_ERROR("Web certificate could not be used: %s\r\n", error2text(error));
+            TRACE_ERROR("Web certificate could not be used: %s, using the server certificate\r\n", error2text(error));
+            web_cert.failed = true;
         }
         ok = !error;
     }

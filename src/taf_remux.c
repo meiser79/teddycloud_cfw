@@ -9,10 +9,10 @@
 #include "fs_ext.h"
 #include "os_port.h"
 #include "debug.h"
+#include "error_text.h"
 #include "opus.h"
 #include "ogg/ogg.h"
 #include "proto/toniebox.pb.taf-header.pb-c.h"
-#include "error_text.h"
 
 #define BLOCK TONIEFILE_FRAME_SIZE
 #define OGG_FLAG_CONTINUED 0x01

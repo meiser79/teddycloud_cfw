@@ -737,7 +737,17 @@ void setTonieboxSettings(TonieFreshnessCheckResponse *freshResp, settings_t *set
     freshResp->max_vol_hdp = cfw_derived_setting(settings, "toniebox.max_vol_hdp", settings->toniebox.max_vol_hdp);
     freshResp->slap_en = cfw_derived_setting(settings, "toniebox.slap_enabled", settings->toniebox.slap_enabled);
     freshResp->slap_dir = settings->toniebox.slap_back_left;
-    freshResp->led = settings->toniebox.led;
+    /* off and dimmed permanently (5, 6) are the custom firmware's own, the field knows on, off and dimmed */
+    uint32_t led = settings->toniebox.led;
+    if (led == 5 || led == 6)
+    {
+        led -= 4;
+    }
+    else if (led > 2)
+    {
+        led = 0;
+    }
+    freshResp->led = led;
     if (settings->toniebox.overrideFields)
     {
         freshResp->field2 = settings->toniebox.field2;

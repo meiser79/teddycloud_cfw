@@ -987,6 +987,7 @@ error_t handleApiFileIndexV2(HttpConnection *connection, const char_t *uri, cons
 
     /* Fast path for custom_img: skip TAF parsing and content.json - images need only name, date, size, isDir */
     bool_t isCustomImg = (osStrcmp(special, "custom_img") == 0);
+    cJSON *hiddenImages = isCustomImg ? web_acl_images_hidden(connection) : NULL;
 
     while (true)
     {
@@ -1007,13 +1008,23 @@ error_t handleApiFileIndexV2(HttpConnection *connection, const char_t *uri, cons
             continue;
         }
         bool isDir = (entry.attributes & FS_FILE_ATTR_DIRECTORY);
+        if (isCustomImg)
+        {
+            char image[2 * 256 + 2];
+            const char *folder = path + strspn(path, "/");
+            osSnprintf(image, sizeof(image), "%s%s%s", folder, folder[0] ? "/" : "", entry.name);
+            if (!isDir && cJSON_HasObjectItem(hiddenImages, image))
+            {
+                continue;
+            }
+        }
         /* folders the user may not see are left out (private folders of others) */
-        if (isDir && osStrcmp(entry.name, "..") != 0 && !web_acl_folder_visible(connection, path, entry.name))
+        else if (isDir && osStrcmp(entry.name, "..") != 0 && !web_acl_folder_visible(connection, path, entry.name))
         {
             continue;
         }
         /* in a folder that is only on the way to a visible one, the files stay hidden */
-        if (!isDir && !web_acl_folder_allowed(connection, path, "folder.read"))
+        else if (!isDir && !web_acl_folder_allowed(connection, path, "folder.read"))
         {
             continue;
         }
@@ -1173,6 +1184,7 @@ error_t handleApiFileIndexV2(HttpConnection *connection, const char_t *uri, cons
     }
 
     osFreeMem(pathAbsolute);
+    cJSON_Delete(hiddenImages);
     char *jsonString = cJSON_PrintUnformatted(json);
     cJSON_Delete(json);
 
@@ -4078,6 +4090,19 @@ error_t handleApiToniesCustomJson(HttpConnection *connection, const char_t *uri,
         return httpWriteResponseString(connection, "[]", false);
     }
 
+    /* the user does not learn the names of pictures hidden from him */
+    cJSON *hidden = web_acl_images_hidden(connection);
+    cJSON *entry = NULL;
+    cJSON_ArrayForEach(entry, root)
+    {
+        const cJSON *pic = cJSON_GetObjectItemCaseSensitive(entry, "pic");
+        if (cJSON_IsString(pic) && !osStrncmp(pic->valuestring, "/custom_img/", 12) && cJSON_HasObjectItem(hidden, pic->valuestring + 12))
+        {
+            cJSON_ReplaceItemInObjectCaseSensitive(entry, "pic", cJSON_CreateString(""));
+        }
+    }
+    cJSON_Delete(hidden);
+
     char *jsonString = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     if (jsonString == NULL)
@@ -6053,6 +6078,12 @@ error_t handleApiContentJsonSet(HttpConnection *connection, const char_t *uri, c
         const char *ruid = osStrlen(uri) >= 34 ? &uri[osStrlen(uri) - 16] : "";
         char value[256];
         bool allowed = true;
+        /* hiding a borrowed tonie takes it only from the user's own list */
+        if (queryGet(post_data, "hide", value, sizeof(value)) && !osStrcmp(value, "true") && web_acl_tonie_unborrow(connection, ruid))
+        {
+            osFreeMem(contentPath);
+            return httpOkResponse(connection);
+        }
         if (queryGet(post_data, "source", value, sizeof(value)))
         {
             allowed = web_acl_tonie_allowed(connection, ruid, "tonie.assign") && web_acl_source_allowed(connection, value);
@@ -6920,8 +6951,9 @@ static void tap_api_file_title(const char *in, char *out, size_t out_len)
     memmove(out, &out[lead], j - lead + 1);
 }
 
-/* POST path=<TAF in the library>[&title=...]: writes every chapter as a TAF of its own into a
-   folder named like the TAF, and a playlist there that puts them together into the TAF again */
+/* POST path=<TAF in the library>[&title=...][&target=<folder in the library>]: writes every chapter
+   as a TAF of its own into a folder named like the TAF, and a playlist there that puts them together
+   into the TAF again; the folder goes into target, else next to the TAF, which then moves into it */
 error_t handleApiTafSplit(HttpConnection *connection, const char_t *uri, const char_t *queryString, client_ctx_t *client_ctx)
 {
     char_t *post_data = osAllocMem(POST_BUFFER_SIZE);
@@ -6937,26 +6969,49 @@ error_t handleApiTafSplit(HttpConnection *connection, const char_t *uri, const c
         return tap_api_error(connection, 400, "path to a .taf in the library missing");
     }
 
+    const char *lib = get_settings()->internal.librarydirfull;
+    size_t lib_len = osStrlen(lib);
+    char targetDir[PATH_LEN];
+    bool_t keepOriginal = queryGet(post_data, "target", targetDir, sizeof(targetDir));
+    char *parent;
+    if (keepOriginal)
     {
-        /* reads the TAF, writes next to it */
-        const char *relative = &tafPath[osStrlen(get_settings()->internal.librarydirfull) + 1];
-        char *dir = strdup(relative);
-        char *slash = strrchr(dir, PATH_SEPARATOR);
-        *(slash ? slash : dir) = '\0';
-        bool_t allowed = web_acl_folder_allowed(connection, relative, "folder.read") && web_acl_folder_allowed(connection, dir, "folder.write");
-        osFreeMem(dir);
-        if (!allowed)
+        sanitizePath(targetDir, false);
+        parent = custom_asprintf("%s%c%s", lib, PATH_SEPARATOR, targetDir);
+        sanitizePath(parent, false);
+    }
+    else
+    {
+        parent = strdup(tafPath);
+        *strrchr(parent, PATH_SEPARATOR) = '\0';
+    }
+
+    {
+        /* reads the TAF, writes into the parent folder */
+        const char *relative = &tafPath[lib_len + 1];
+        const char *parentRelative = osStrlen(parent) > lib_len ? &parent[lib_len + 1] : "";
+        if (!web_acl_folder_allowed(connection, relative, "folder.read") || !web_acl_folder_allowed(connection, parentRelative, "folder.write"))
         {
+            osFreeMem(parent);
             osFreeMem(post_data);
             osFreeMem(tafPath);
             return web_acl_forbidden(connection);
         }
     }
 
+    if (!fsDirExists(parent))
+    {
+        osFreeMem(parent);
+        osFreeMem(post_data);
+        osFreeMem(tafPath);
+        return tap_api_error(connection, 400, "target folder in the library missing");
+    }
+
     tonie_info_t *tafInfo = getTonieInfo(tafPath, false, get_settings());
     if (!tafInfo->valid || tafInfo->tafHeader == NULL || tafInfo->tafHeader->n_track_page_nums == 0 || !taf_remux_possible(tafPath))
     {
         freeTonieInfo(tafInfo);
+        osFreeMem(parent);
         osFreeMem(post_data);
         osFreeMem(tafPath);
         return tap_api_error(connection, 400, "not a TAF that can be split");
@@ -6967,20 +7022,20 @@ error_t handleApiTafSplit(HttpConnection *connection, const char_t *uri, const c
     freeTonieInfo(tafInfo);
     if (chapters > TAF_REMUX_MAX_CHAPTERS)
     {
+        osFreeMem(parent);
         osFreeMem(post_data);
         osFreeMem(tafPath);
         return tap_api_error(connection, 400, "too many chapters");
     }
 
-    /* the folder: next to the TAF and named like it, with a number if that is taken */
-    const char *lib = get_settings()->internal.librarydirfull;
-    size_t lib_len = osStrlen(lib);
+    /* the folder: in the parent folder and named like the TAF, with a number if that is taken */
     char *base = strdup(tafPath);
     base[osStrlen(base) - 4] = '\0';
+    const char *name = strrchr(base, PATH_SEPARATOR) ? strrchr(base, PATH_SEPARATOR) + 1 : base;
     char *folder = NULL;
     for (int n = 1; n < 100 && folder == NULL; n++)
     {
-        char *candidate = (n == 1) ? strdup(base) : custom_asprintf("%s (%d)", base, n);
+        char *candidate = (n == 1) ? custom_asprintf("%s%c%s", parent, PATH_SEPARATOR, name) : custom_asprintf("%s%c%s (%d)", parent, PATH_SEPARATOR, name, n);
         if (fsDirExists(candidate) || fsFileExists(candidate))
         {
             osFreeMem(candidate);
@@ -6990,11 +7045,11 @@ error_t handleApiTafSplit(HttpConnection *connection, const char_t *uri, const c
             folder = candidate;
         }
     }
-    const char *name = strrchr(base, PATH_SEPARATOR) ? strrchr(base, PATH_SEPARATOR) + 1 : base;
     if (folder == NULL || fsCreateDir(folder) != NO_ERROR)
     {
         osFreeMem(folder);
         osFreeMem(base);
+        osFreeMem(parent);
         osFreeMem(post_data);
         osFreeMem(tafPath);
         return tap_api_error(connection, 500, "cannot create the folder");
@@ -7043,10 +7098,10 @@ error_t handleApiTafSplit(HttpConnection *connection, const char_t *uri, const c
         osFreeMem(file);
     }
 
-    /* the original goes into the folder too, so that the album stays together; tonies with it as
-       their source follow it and keep playing it */
+    /* without a target the original goes into the folder too, so that the album stays together;
+       tonies with it as their source follow it and keep playing it */
     char *moved = NULL;
-    if (error == NO_ERROR)
+    if (error == NO_ERROR && !keepOriginal)
     {
         char *target = custom_asprintf("%s%c%s.taf", folder, PATH_SEPARATOR, name);
         if (target != NULL && fsMoveFile(tafPath, target, false) == NO_ERROR)
@@ -7118,6 +7173,7 @@ error_t handleApiTafSplit(HttpConnection *connection, const char_t *uri, const c
     osFreeMem(tapPath);
     osFreeMem(folder);
     osFreeMem(base);
+    osFreeMem(parent);
     osFreeMem(post_data);
     osFreeMem(tafPath);
     return tap_api_reply(connection, statusCode, json);
