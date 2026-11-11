@@ -1461,36 +1461,52 @@ error_t mqtt_init_box(t_ha_info *ha_box_instance, client_ctx_t *client_ctx)
     return NO_ERROR;
 }
 
-t_ha_info *mqtt_get_box(client_ctx_t *client_ctx)
+static t_ha_info *mqtt_find_box_locked(const char *box_id)
 {
-    t_ha_info *ret = NULL;
-
-    const char *box_id = client_ctx->state->box.id;
-
     char *name = custom_asprintf("%s_Box_%s", settings_get_string("mqtt.topic"), box_id);
-
-    mutex_lock(MUTEX_MQTT_BOX);
+    t_ha_info *ret = NULL;
     for (int pos = 0; pos < MQTT_BOX_INSTANCES; pos++)
     {
         if (ha_box_instances[pos].initialized && !osStrcasecmp(name, ha_box_instances[pos].id))
         {
             ret = &ha_box_instances[pos];
-            /* Deleting a box moves the ones after it to other overlays. A request that was
-               already running then still points to the overlay the box had, which may be
-               empty or another box's by now. */
-            const char *common_name = client_ctx->settings->commonName;
-            const char *unique_id = client_ctx->settings->internal.overlayUniqueId;
-            if (client_ctx->settings->internal.overlayNumber > 0 &&
-                common_name && box_id && !osStrcmp(common_name, box_id) &&
-                unique_id && unique_id[0] != '\0')
-            {
-                osSnprintf(mqtt_box_cmd_contexts[pos].unique_id, sizeof(mqtt_box_cmd_contexts[pos].unique_id), "%s", unique_id);
-                mqtt_box_cmd_contexts[pos].stream_overlay_id = client_ctx->settings->internal.overlayNumber;
-            }
             break;
         }
     }
-    if (!ret)
+    osFreeMem(name);
+    return ret;
+}
+
+t_ha_info *mqtt_find_box(const char *box_id)
+{
+    mutex_lock(MUTEX_MQTT_BOX);
+    t_ha_info *ret = mqtt_find_box_locked(box_id);
+    mutex_unlock(MUTEX_MQTT_BOX);
+    return ret;
+}
+
+t_ha_info *mqtt_get_box(client_ctx_t *client_ctx)
+{
+    mutex_lock(MUTEX_MQTT_BOX);
+    t_ha_info *ret = mqtt_find_box_locked(client_ctx->state->box.id);
+    if (ret)
+    {
+        size_t pos = ret - ha_box_instances;
+        const char *box_id = client_ctx->state->box.id;
+        /* Deleting a box moves the ones after it to other overlays. A request that was
+           already running then still points to the overlay the box had, which may be
+           empty or another box's by now. */
+        const char *common_name = client_ctx->settings->commonName;
+        const char *unique_id = client_ctx->settings->internal.overlayUniqueId;
+        if (client_ctx->settings->internal.overlayNumber > 0 &&
+            common_name && box_id && !osStrcmp(common_name, box_id) &&
+            unique_id && unique_id[0] != '\0')
+        {
+            osSnprintf(mqtt_box_cmd_contexts[pos].unique_id, sizeof(mqtt_box_cmd_contexts[pos].unique_id), "%s", unique_id);
+            mqtt_box_cmd_contexts[pos].stream_overlay_id = client_ctx->settings->internal.overlayNumber;
+        }
+    }
+    else
     {
         for (int pos = 0; pos < MQTT_BOX_INSTANCES; pos++)
         {
@@ -1506,7 +1522,6 @@ t_ha_info *mqtt_get_box(client_ctx_t *client_ctx)
         }
     }
     mutex_unlock(MUTEX_MQTT_BOX);
-    osFreeMem(name);
     return ret;
 }
 
