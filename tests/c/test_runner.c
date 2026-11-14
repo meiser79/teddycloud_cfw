@@ -31,6 +31,7 @@ static const test_case_t tests[] = {
     {"os_shell_quote", test_os_shell_quote},
     {"os_chmod_owner_only", test_os_chmod_owner_only},
     {"fs_remove_filename", test_fs_remove_filename},
+    {"fs_path_has_parent", test_fs_path_has_parent},
     {"fs_replace_file", test_fs_replace_file},
     {"hex_encode", test_hex_encode},
     {"escape_string", test_escape_string},
@@ -65,13 +66,6 @@ static const test_case_t tests[] = {
     {"cfw_battery_model_learns", test_cfw_battery_model_learns},
     {"box_cert_id", test_box_cert_id},
     {"box_cert_issuer_known", test_box_cert_issuer_known},
-    {"zip_write_stored", test_zip_write_stored},
-    {"error_text", test_error_text},
-    {"log_lock", test_log_lock},
-    {"range_ext", test_range_ext},
-    {"os_task_ends_without_its_stack", test_os_task_ends_without_its_stack},
-    {"os_task_has_a_big_stack", test_os_task_has_a_big_stack},
-    {"mpi_prime", test_mpi_prime},
     {"web_auth_totp", test_web_auth_totp},
     {"web_auth_base32", test_web_auth_base32},
     {"web_auth_password", test_web_auth_password},
@@ -85,6 +79,9 @@ static const test_case_t tests[] = {
     {"error_text", test_error_text},
     {"log_lock", test_log_lock},
     {"range_ext", test_range_ext},
+    {"os_task_ends_without_its_stack", test_os_task_ends_without_its_stack},
+    {"os_task_has_a_big_stack", test_os_task_has_a_big_stack},
+    {"mpi_prime", test_mpi_prime},
 };
 
 int main(void)

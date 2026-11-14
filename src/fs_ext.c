@@ -12,7 +12,7 @@
 #include "os_port.h"         // for osStrlen
 #include "fs_port.h"         // for fsOpenDir, fsReadDir, fsRemoveDir
 #ifndef _WIN32
-#include <sys/stat.h> // for lstat
+#include <sys/stat.h> // for lstat, stat, chmod
 #endif
 
 #define FILE_COPY_BUFFER_SIZE 4096 // You can adjust this buffer size as needed
@@ -413,6 +413,20 @@ static bool_t fsIsLink(const char_t *path)
     (void)path;
     return false;
 #endif
+}
+
+bool_t fsPathHasParent(const char_t *path)
+{
+    for (const char_t *p = path; (p = osStrstr(p, "..")) != NULL; p += 2)
+    {
+        bool_t start = p == path || p[-1] == '/' || p[-1] == '\\';
+        bool_t end = p[2] == '\0' || p[2] == '/' || p[2] == '\\';
+        if (start && end)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 error_t fsRemoveTree(const char_t *path)

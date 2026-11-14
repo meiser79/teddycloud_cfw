@@ -21,7 +21,6 @@
 #include "tonie_audio_playlist.h"
 #include "libraryMeta.h"
 #include "cJSON.h"
-#include "http_ext.h"
 
 #include <byteswap.h>
 
@@ -723,6 +722,14 @@ error_t handleCloudContentExt(HttpConnection *connection, const char_t *uri, con
     {
         freeTonieInfo(tonieInfo);
         return error;
+    }
+
+    /* The pick is served below like any local TAF. A pool without one is answered here, as the
+       cloud branch would clear the tonie's source for a tonie with cloud_override. */
+    if (tonieInfo->json._source_type == CT_SOURCE_TAP_RANDOM && !pickPoolTaf(connection, uri, ruid_begin, api, tonieInfo, client_ctx))
+    {
+        freeTonieInfo(tonieInfo);
+        return ERROR_NOT_FOUND;
     }
 
     /* The pick is served below like any local TAF. A pool without one is answered here, as the

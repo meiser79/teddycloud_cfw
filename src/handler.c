@@ -1008,6 +1008,11 @@ static void readTonieInfoTaf(tonie_info_t *tonieInfo, bool force_taf_validation,
                     content_json_update_model(&tonieInfo->json, tonieInfo->tafHeader->audio_id, tonieInfo->tafHeader->sha1_hash.data);
                 }
                 toniesJson_item_t *toniesJson = tonies_byAudioIdHash(tonieInfo->tafHeader->audio_id, tonieInfo->tafHeader->sha1_hash.data);
+                if (toniesJson == NULL && tonieInfo->json._source_type == CT_SOURCE_TAP_CACHED)
+                {
+                    /* a built playlist has a new hash each time, its model goes by the playlist's audio id */
+                    toniesJson = tonies_byAudioId((uint32_t)tonieInfo->json._tap.audio_id);
+                }
                 if (toniesJson != NULL)
                 {
                     tonieInfo->json._source_model = strdup(toniesJson->model);
@@ -1261,7 +1266,7 @@ char *getLibraryCachePathNoCreate(settings_t *settings, uint32_t audioId, bool_t
         libraryPathPrefix = settings->internal.librarydirfull;
     }
     const char *cacheDir = settings->cloud.cacheToLibraryDir;
-    if (osStrstr(cacheDir, "..") != NULL)
+    if (fsPathHasParent(cacheDir))
     {
         TRACE_WARNING(">> Ignoring cloud.cacheToLibraryDir '%s', it must stay inside the library\r\n", cacheDir);
         cacheDir = "";

@@ -193,6 +193,29 @@ class Crawler508(Base):
         self.assertTrue("locked to mitigate security risks" in text, "crawler User-Agent was not detected")
 
 
+class FrameAncestors(Base):
+    """The web UI may be framed by the pages named in web_auth.frame_ancestors, by itself only without."""
+
+    def frame_headers(self):
+        conn = http.client.HTTPConnection(BASE.hostname, BASE.port, timeout=10)
+        try:
+            conn.request("GET", "/web/")
+            resp = conn.getresponse()
+            resp.read()
+            return resp.getheader("X-Frame-Options"), resp.getheader("Content-Security-Policy")
+        finally:
+            conn.close()
+
+    def test_frame_ancestors(self):
+        self.assertEqual(self.frame_headers(), ("SAMEORIGIN", "frame-ancestors 'self'"))
+        name = "/api/settings/set/web_auth.frame_ancestors"
+        self.assertEqual(request("POST", name, "https://ha.example.org")[0], 200)
+        try:
+            self.assertEqual(self.frame_headers(), (None, "frame-ancestors 'self' https://ha.example.org"))
+        finally:
+            self.assertEqual(request("POST", name, "")[0], 200)
+
+
 class KeyPermissions512(Base):
     """Generated private keys were left readable for other local users (default umask)."""
 

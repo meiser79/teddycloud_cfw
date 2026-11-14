@@ -854,9 +854,9 @@ dev-sandbox-restart: dev-sandbox-down
 	fi
 
 TEST_C_SRC := $(wildcard tests/c/*.c)
-TEST_C_CFLAGS := -I include -I src/cyclone/common -I src/cyclone/cyclone_tcp -I cyclone/common -I cyclone/cyclone_tcp -I cyclone/cyclone_ssl -I cyclone/cyclone_ssl/tls -I cyclone/cyclone_ssl/tls13 -I cyclone/cyclone_crypto -D GPL_LICENSE_TERMS_ACCEPTED -pthread -ffunction-sections
 # crypto of the web login (tests/c/test_web_auth.c)
 TEST_C_CRYPTO_SRC := cyclone/cyclone_crypto/hash/sha1.c cyclone/cyclone_crypto/hash/sha256.c cyclone/cyclone_crypto/mac/hmac.c cyclone/cyclone_crypto/kdf/pbkdf.c cyclone/cyclone_crypto/cipher/aes.c cyclone/cyclone_crypto/aead/gcm.c cyclone/common/cpu_endian.c
+TEST_C_CFLAGS := -I include -I src/cyclone/common -I src/cyclone/cyclone_tcp -I cyclone/common -I cyclone/cyclone_tcp -I cyclone/cyclone_ssl -I cyclone/cyclone_ssl/tls -I cyclone/cyclone_ssl/tls13 -I cyclone/cyclone_crypto -D GPL_LICENSE_TERMS_ACCEPTED -pthread -ffunction-sections
 
 .PHONY: test_c
 test_c: $(PROTO_H_FILES)

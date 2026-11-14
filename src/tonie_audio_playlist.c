@@ -63,26 +63,11 @@ bool_t is_valid_tap_file(char *filename)
     return false;
 }
 
-/* a part ".." of the path; names like "Part 1...mp3" are fine */
-static bool_t tap_path_has_parent(const char *path)
-{
-    for (const char *p = path; (p = osStrstr(p, "..")) != NULL; p += 2)
-    {
-        bool_t start = p == path || p[-1] == '/' || p[-1] == '\\';
-        bool_t end = p[2] == '\0' || p[2] == '/' || p[2] == '\\';
-        if (start && end)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 /* playlists only point into the library (and, for files, to tonie content); the
    path must not leave it */
 static bool_t tap_path_allowed(const char *path, bool_t output)
 {
-    if (path == NULL || tap_path_has_parent(path))
+    if (path == NULL || fsPathHasParent(path))
     {
         return false;
     }
@@ -649,7 +634,7 @@ error_t tap_build(char *filename, tonie_audio_playlist_t *tap)
             }
 
             /* a new audio id, so boxes notice the changed content */
-            uint32_t audio_id = (uint32_t)(time(NULL) - TEDDY_BENCH_AUDIO_ID_DEDUCT);
+            uint32_t audio_id = toniefile_new_audio_ids(1);
             tonie_info_t *old = getTonieInfo(tap->_filepath_resolved, false, get_settings());
             if (old->valid && old->tafHeader != NULL && old->tafHeader->audio_id >= audio_id)
             {
@@ -784,16 +769,29 @@ void tap_deleted(const char *tapPath)
     osFreeMem(built);
 }
 
-/* path with the prefix from (the path itself or below it) as to + rest; NULL when it does not match */
+static bool_t tap_is_separator(char c)
+{
+    return c == '/' || c == PATH_SEPARATOR;
+}
+
+/* path with the prefix from (the path itself or below it) as to + rest; NULL when it does not match.
+   from has the native separator, playlists may hold either */
 static char *tap_path_moved(const char *path, const char *from, const char *to)
 {
     size_t fromLen = osStrlen(from);
-    if (path == NULL || osStrncmp(path, from, fromLen) != 0)
+    if (path == NULL)
     {
         return NULL;
     }
+    for (size_t i = 0; i < fromLen; i++)
+    {
+        if (path[i] != from[i] && !(tap_is_separator(path[i]) && tap_is_separator(from[i])))
+        {
+            return NULL;
+        }
+    }
     char next = path[fromLen];
-    if (next != '\0' && next != '/' && next != PATH_SEPARATOR)
+    if (next != '\0' && !tap_is_separator(next))
     {
         return NULL;
     }
@@ -889,7 +887,9 @@ void tap_moved(const char *fromPath, const char *toPath)
             /* not built yet: the playlist builds it at the new place */
             char *from = custom_asprintf("lib://%s", &oldBuilt[libLen + 1]);
             char *to = custom_asprintf("lib://%s", &newBuilt[libLen + 1]);
+            osAcquireMutex(&tap_build_mutex);
             tap_rewrite_dir(lib, from, to, 0);
+            osReleaseMutex(&tap_build_mutex);
             osFreeMem(from);
             osFreeMem(to);
         }

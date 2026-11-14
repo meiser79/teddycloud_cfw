@@ -21,6 +21,7 @@
 #include "opus.h"
 #include "ogg/ogg.h"
 #include "server_helpers.h"
+#include "mutex_manager.h"
 #include "version.h"
 #include "proto/toniebox.pb.taf-header.pb-c.h"
 
@@ -91,6 +92,20 @@ size_t toniefile_header(uint8_t *buffer, size_t length, TonieboxAudioFileHeader 
     osFreeMem(tafHeader->_fill.data);
 
     return size;
+}
+
+uint32_t toniefile_new_audio_ids(uint32_t count)
+{
+    static uint32_t next = 0;
+    mutex_lock(MUTEX_AUDIO_ID);
+    uint32_t audio_id = (uint32_t)(time(NULL) - TEDDY_BENCH_AUDIO_ID_DEDUCT);
+    if (audio_id < next)
+    {
+        audio_id = next;
+    }
+    next = audio_id + count;
+    mutex_unlock(MUTEX_AUDIO_ID);
+    return audio_id;
 }
 
 toniefile_t *toniefile_create(const char *fullPath, uint32_t audio_id, bool append, int32_t size)
@@ -833,7 +848,7 @@ error_t ffmpeg_stream(char source[][PATH_LEN], size_t source_len, const bool_t *
     {
         size = get_settings()->encode.stream_max_size - TONIE_HEADER_LENGTH;
     }
-    toniefile_t *taf = toniefile_create(target_taf, time(NULL) - TEDDY_BENCH_AUDIO_ID_DEDUCT, append, size);
+    toniefile_t *taf = toniefile_create(target_taf, toniefile_new_audio_ids(1), append, size);
     if (!taf)
     {
         TRACE_ERROR("toniefile_create() failed, aborting\r\n");

@@ -16,7 +16,6 @@ from urllib.parse import urlparse
 
 BASE = urlparse(os.environ.get("TEDDYCLOUD_BASE_URL", "http://127.0.0.1:80"))
 USER, PASSWORD = "refresh-test", "refresh-test-password"
-SESSION_TTL = 7 * 24 * 60 * 60
 
 
 def request(method, path, body=None, headers=None):
@@ -39,8 +38,15 @@ def session_cookie(headers):
     return (match.group(1), int(match.group(2))) if match else None
 
 
+def session_ttl(token):
+    """the configured session lifetime (web_auth.session_days) in seconds"""
+    status, _, text = request("GET", "/api/settings/get/web_auth.session_days", headers={"Authorization": f"Bearer {token}"})
+    assert status == 200, status
+    return int(text) * 24 * 60 * 60
+
+
 def login():
-    status, _, text = request("POST", "/api/auth/login", {"username": USER, "password": PASSWORD})
+    status, _, text = request("POST", "/api/auth/login", {"username": USER, "password": PASSWORD, "wantToken": True})
     assert status == 200, status
     return json.loads(text)["token"]
 
@@ -60,7 +66,7 @@ class SessionRefresh(unittest.TestCase):
         status, headers, text = request("POST", "/api/auth/refresh-token", headers={"Cookie": f"tc_web_session={token}"})
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(text)["username"], USER)
-        self.assertEqual(session_cookie(headers), (token, SESSION_TTL))
+        self.assertEqual(session_cookie(headers), (token, session_ttl(token)))
 
     def test_refresh_bearer_sets_no_cookie(self):
         token = login()
@@ -73,7 +79,7 @@ class SessionRefresh(unittest.TestCase):
         headers = {"Authorization": f"Bearer {token}", "Cookie": f"tc_web_session={token}"}
         status, resp_headers, _ = request("POST", "/api/auth/refresh-token", headers=headers)
         self.assertEqual(status, 200)
-        self.assertEqual(session_cookie(resp_headers), (token, SESSION_TTL))
+        self.assertEqual(session_cookie(resp_headers), (token, session_ttl(token)))
 
     def test_refresh_does_not_renew_other_cookie_session(self):
         bearer, other = login(), login()

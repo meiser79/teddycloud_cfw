@@ -1,5 +1,3 @@
-#include <ctype.h>
-
 #include "error_text.h"
 #include <ctype.h>
 #include <sys/types.h>
@@ -18,9 +16,9 @@
 #include "fs_port.h"
 #include "handler.h"
 #include "handler_api.h"
-#include "http/mime.h"
 #include "cfw.h"
 #include "web_acl.h"
+#include "web_acl_core.h"
 #include "http/mime.h"
 #include "handler_cloud.h"
 #include "settings.h"
@@ -37,11 +35,10 @@
 #include "libraryMeta.h"
 #include "mutex_manager.h"
 #include "ogg_track.h"
-#include "zip_writer.h"
-#include "toniebox_state.h"
 #include "taf_remux.h"
 #include "tonie_audio_playlist.h"
 #include "zip_writer.h"
+#include "toniebox_state.h"
 
 error_t parsePostData(HttpConnection *connection, char_t *post_data, size_t buffer_size)
 {
@@ -831,16 +828,16 @@ static toniesJson_item_t *library_tap_item(const char *tapPath, settings_t *sett
 }
 
 /* the picture of a library folder: the one picture of the playlists and TAFs directly in it, when
-   they have just one (an album split into chapters, or a single TAF); NULL otherwise */
+   they have just one (an album split into chapters, or a single TAF); NULL otherwise, to be freed */
 #define LIBRARY_FOLDER_PICTURE_MAX_FILES 64
-static const char *library_folder_picture_scan(const char *dirPath, settings_t *settings)
+static char *library_folder_picture_scan(const char *dirPath, settings_t *settings)
 {
     FsDir *dir = fsOpenDir(dirPath);
     if (dir == NULL)
     {
         return NULL;
     }
-    const char *picture = NULL;
+    char *picture = NULL;
     bool_t ambiguous = false;
     size_t seen = 0;
     FsDirEntry entry;
@@ -879,7 +876,7 @@ static const char *library_folder_picture_scan(const char *dirPath, settings_t *
         }
         if (picture == NULL)
         {
-            picture = item->picture;
+            picture = strdup(item->picture);
         }
         else if (osStrcmp(picture, item->picture) != 0)
         {
@@ -887,13 +884,18 @@ static const char *library_folder_picture_scan(const char *dirPath, settings_t *
         }
     }
     fsCloseDir(dir);
-    return ambiguous ? NULL : picture;
+    if (ambiguous)
+    {
+        osFreeMem(picture);
+        return NULL;
+    }
+    return picture;
 }
 
 /* the last answers of library_folder_picture_scan, which reads every TAF of a folder: a listing shows
    many folders and is asked for often. An answer counts while the folder is unchanged, for a minute
    (a custom tonie may give a file another picture meanwhile) */
-#define LIBRARY_FOLDER_PICTURE_CACHE 128
+#define LIBRARY_FOLDER_PICTURE_CACHE 1024
 #define LIBRARY_FOLDER_PICTURE_SECONDS 60
 typedef struct
 {
@@ -916,16 +918,19 @@ static char *library_folder_picture(const char *dirPath, settings_t *settings)
     time_t now = time(NULL);
     char *picture = NULL;
     bool_t found = false;
+    library_folder_picture_t *c = NULL;
     mutex_lock(MUTEX_LIBRARY_FOLDER_PICTURE);
-    for (size_t i = 0; i < LIBRARY_FOLDER_PICTURE_CACHE && !found; i++)
+    for (size_t i = 0; i < LIBRARY_FOLDER_PICTURE_CACHE && c == NULL; i++)
     {
-        library_folder_picture_t *c = &library_folder_pictures[i];
-        if (c->path != NULL && !osStrcmp(c->path, dirPath) && !osMemcmp(&c->modified, &stat.modified, sizeof(stat.modified)) &&
-            now - c->checked < LIBRARY_FOLDER_PICTURE_SECONDS)
+        if (library_folder_pictures[i].path != NULL && !osStrcmp(library_folder_pictures[i].path, dirPath))
         {
-            found = true;
-            picture = c->picture ? strdup(c->picture) : NULL;
+            c = &library_folder_pictures[i];
         }
+    }
+    if (c != NULL && !osMemcmp(&c->modified, &stat.modified, sizeof(stat.modified)) && now - c->checked < LIBRARY_FOLDER_PICTURE_SECONDS)
+    {
+        found = true;
+        picture = c->picture ? strdup(c->picture) : NULL;
     }
     mutex_unlock(MUTEX_LIBRARY_FOLDER_PICTURE);
     if (found)
@@ -933,11 +938,14 @@ static char *library_folder_picture(const char *dirPath, settings_t *settings)
         return picture;
     }
 
-    const char *scanned = library_folder_picture_scan(dirPath, settings);
-    picture = scanned ? strdup(scanned) : NULL;
+    picture = library_folder_picture_scan(dirPath, settings);
     mutex_lock(MUTEX_LIBRARY_FOLDER_PICTURE);
-    library_folder_picture_t *c = &library_folder_pictures[library_folder_pictures_next];
-    library_folder_pictures_next = (library_folder_pictures_next + 1) % LIBRARY_FOLDER_PICTURE_CACHE;
+    /* the folder's own slot, it may have been taken meanwhile */
+    if (c == NULL || c->path == NULL || osStrcmp(c->path, dirPath))
+    {
+        c = &library_folder_pictures[library_folder_pictures_next];
+        library_folder_pictures_next = (library_folder_pictures_next + 1) % LIBRARY_FOLDER_PICTURE_CACHE;
+    }
     osFreeMem(c->path);
     osFreeMem(c->picture);
     c->path = strdup(dirPath);
@@ -2260,18 +2268,53 @@ typedef struct
     bool_t denied;
 } library_save_ctx;
 
+/* a playlist is written beside its name first, so that a refused one leaves the old one in place */
+#define LIBRARY_UPLOAD_SUFFIX ".upload"
+
+static error_t file_save_start_library(void *in_ctx, const char *name, const char *filename)
+{
+    if (!library_name_ends(filename, ".tap"))
+    {
+        return file_save_start(in_ctx, name, filename);
+    }
+    char *part = custom_asprintf("%s" LIBRARY_UPLOAD_SUFFIX, filename);
+    error_t error = file_save_start(in_ctx, name, part);
+    osFreeMem(part);
+    return error;
+}
+
 static error_t file_save_end_library(void *in_ctx)
 {
     library_save_ctx *ctx = (library_save_ctx *)in_ctx;
-    char *path = ctx->base.file ? strdup(ctx->base.filename) : NULL;
+    char *part = ctx->base.file ? strdup(ctx->base.filename) : NULL;
     error_t error = file_save_end(in_ctx);
-    if (error == NO_ERROR && !library_tap_allowed(ctx->connection, path))
+    if (error != NO_ERROR || !library_name_ends(part, LIBRARY_UPLOAD_SUFFIX))
+    {
+        osFreeMem(part);
+        return error;
+    }
+    char *path = strdup(part);
+    path[osStrlen(path) - osStrlen(LIBRARY_UPLOAD_SUFFIX)] = '\0';
+    char *old = custom_asprintf("%s.old", path);
+    bool_t hadOld = fsFileExists(path) && fsRenameFile(path, old) == NO_ERROR;
+    fsRenameFile(part, path);
+    if (!library_tap_allowed(ctx->connection, path))
     {
         fsDeleteFile(path);
+        if (hadOld)
+        {
+            fsRenameFile(old, path);
+        }
         ctx->denied = true;
         error = ERROR_ACCESS_DENIED;
     }
+    else if (hadOld)
+    {
+        fsDeleteFile(old);
+    }
+    osFreeMem(old);
     osFreeMem(path);
+    osFreeMem(part);
     return error;
 }
 
@@ -2318,7 +2361,7 @@ error_t handleApiFileUpload(HttpConnection *connection, const char_t *uri, const
         osMemset(&cbr, 0x00, sizeof(cbr));
         osMemset(&ctx, 0x00, sizeof(ctx));
 
-        cbr.multipart_start = &file_save_start;
+        cbr.multipart_start = &file_save_start_library;
         cbr.multipart_add = &file_save_add;
         cbr.multipart_end = &file_save_end_library;
 
@@ -2589,7 +2632,6 @@ static error_t handleApiContentTrackExport(HttpConnection *connection, const cha
     osMemcpy(pages, tafInfo->tafHeader->track_page_nums, page_count * sizeof(uint32_t));
     num_bytes = tafInfo->tafHeader->num_bytes;
     tonieItem = tonies_byAudioIdPreferHash(tafInfo->tafHeader->audio_id, tafInfo->tafHeader->sha1_hash.data);
-    tonieItem = tonies_byAudioId(tafInfo->tafHeader->audio_id);
     tonie_album_name(tonieItem, album, sizeof(album));
     if (tonieItem != NULL)
     {
@@ -3681,7 +3723,7 @@ error_t handleApiTafUpload(HttpConnection *connection, const char_t *uri, const 
         osMemset(&cbr, 0x00, sizeof(cbr));
         osMemset(&ctx, 0x00, sizeof(ctx));
 
-        cbr.multipart_start = &file_save_start;
+        cbr.multipart_start = &file_save_start_library;
         cbr.multipart_add = &file_save_add;
         cbr.multipart_end = &file_save_end_library;
 
@@ -3866,6 +3908,7 @@ error_t handleApiDirectoryDelete(HttpConnection *connection, const char_t *uri, 
     osSnprintf(message, sizeof(message), "OK");
 
     error_t err = fsRemoveDir(pathAbsolute);
+    int cause = errno; /* what follows may change it */
     if (special_is_library(queryString) && !fsDirExists(pathAbsolute))
     {
         web_acl_folder_removed(path);
@@ -3874,7 +3917,7 @@ error_t handleApiDirectoryDelete(HttpConnection *connection, const char_t *uri, 
 
     if (err != NO_ERROR)
     {
-        const char *reason = strerror(errno);
+        const char *reason = strerror(cause);
         statusCode = 500;
         osSnprintf(message, sizeof(message), "Error deleting directory '%s': %s", path, reason);
         TRACE_ERROR("Error deleting directory '%s' -> '%s': %s\r\n", path, pathAbsolute, reason);
@@ -3934,6 +3977,7 @@ error_t handleApiFileDelete(HttpConnection *connection, const char_t *uri, const
     bool_t isRoot = !osStrcmp(rootCanonical, pathAbsolute) || path[strspn(path, "/\\.")] == '\0';
     osFreeMem(rootCanonical);
     error_t err = isRoot ? ERROR_ACCESS_DENIED : isDir ? fsRemoveTree(pathAbsolute) : fsDeleteFile(pathAbsolute);
+    int cause = isRoot ? EACCES : errno; /* what follows may change it */
     if (err == NO_ERROR && !isDir)
     {
         tap_deleted(pathAbsolute);
@@ -3957,7 +4001,7 @@ error_t handleApiFileDelete(HttpConnection *connection, const char_t *uri, const
 
     if (err != NO_ERROR)
     {
-        const char *reason = strerror(errno);
+        const char *reason = strerror(cause);
         statusCode = 500;
         osSnprintf(message, sizeof(message), "Error deleting '%s': %s", path, reason);
         TRACE_ERROR("Error deleting '%s' -> '%s': %s\r\n", path, pathAbsolute, reason);
@@ -5198,7 +5242,12 @@ error_t handleApiToniesCustomJsonUpsert(HttpConnection *connection, const char_t
             cJSON_Delete(requestJson);
             return writeApiStatusText(connection, 400, "The audio id belongs to an official tonie");
         }
-        if (!web_acl_model_allowed(connection, existingIndex >= 0 ? cJSON_GetArrayItem(root, existingIndex) : NULL))
+        /* pointing a tonie at a picture would show it to everyone */
+        const char *pic = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(entry, "pic"));
+        char picName[256];
+        bool picHidden = pic != NULL && !osStrncmp(pic, "/custom_img/", 12) && acl_path_normalize(pic + 12, picName, sizeof(picName)) &&
+                         !web_acl_image_visible(connection, picName);
+        if (picHidden || !web_acl_model_allowed(connection, existingIndex >= 0 ? cJSON_GetArrayItem(root, existingIndex) : NULL))
         {
             cJSON_Delete(created);
             cJSON_Delete(root);
@@ -5494,7 +5543,7 @@ static error_t updateContentJsonFiles(bool (*change)(contentJson_t *contentJson,
             contentJson_t contentJson = {0};
             /* also a json of an older version, it is saved as the current one */
             load_content_json(contentPath, &contentJson, false, settings);
-            if (contentJson.tonie_model != NULL)
+            if (change(&contentJson, arg))
             {
                 contentJson._updated = true;
                 char *jsonPath = custom_asprintf("%s.json", contentPath);
@@ -6485,7 +6534,6 @@ error_t handleApiTagIndex(HttpConnection *connection, const char_t *uri, const c
                 ruid[i] = tolower(ruid[i]);
             }
 
-            if (getTagInfoJson(ruid, jsonArray, false, client_ctx) == NO_ERROR)
             if (!web_acl_tonie_allowed(connection, ruid, "tonie.view"))
             {
                 continue;
@@ -6661,146 +6709,6 @@ error_t handleApiPluginsGet(HttpConnection *connection, const char_t *uri, const
     cJSON_Delete(pluginNames);
     httpPrepareHeader(connection, "application/json; charset=utf-8", osStrlen(pluginJson));
     return httpWriteResponseString(connection, pluginJson, true);
-}
-
-#define API_JSON_STORE_PATH "/api/jsonStore/"
-#define JSON_STORE_DIR "jsonStore"
-#define JSON_STORE_NAME_MAX 64
-
-/* File of the document named in the URL, NULL if the name is not allowed. Only letters, digits, '-', '_' and '.'
-   (not as the first one), so a name never leads out of the directory. */
-static char *getJsonStorePath(const char_t *uri)
-{
-    const char *name = &uri[osStrlen(API_JSON_STORE_PATH)];
-    size_t length = osStrlen(name);
-
-    if (length == 0 || length > JSON_STORE_NAME_MAX || name[0] == '.')
-    {
-        return NULL;
-    }
-    for (size_t i = 0; i < length; i++)
-    {
-        if (!isalnum((unsigned char)name[i]) && osStrchr("-_.", name[i]) == NULL)
-        {
-            return NULL;
-        }
-    }
-    return custom_asprintf("%s%c%s%c%s.json", settings_get_string("internal.configdirfull"), PATH_SEPARATOR, JSON_STORE_DIR, PATH_SEPARATOR, name);
-}
-
-error_t handleApiJsonStoreGet(HttpConnection *connection, const char_t *uri, const char_t *queryString, client_ctx_t *client_ctx)
-{
-    (void)queryString;
-    (void)client_ctx;
-
-    char *path = getJsonStorePath(uri);
-    if (path == NULL)
-    {
-        return writeApiStatusText(connection, 400, "Invalid name");
-    }
-
-    char *data = NULL;
-    size_t length = 0;
-    uint32_t size = 0;
-    error_t error = NO_ERROR;
-
-    mutex_lock(MUTEX_JSON_STORE);
-    bool exists = fsFileExists(path);
-    if (exists)
-    {
-        FsFile *file = NULL;
-        error = fsGetFileSize(path, &size);
-        if (error == NO_ERROR)
-        {
-            data = osAllocMem(size + 1);
-            file = fsOpenFile(path, FS_FILE_MODE_READ);
-            error = (data != NULL && file != NULL) ? NO_ERROR : ERROR_FAILURE;
-        }
-        while (error == NO_ERROR && length < size)
-        {
-            size_t read = 0;
-            error = fsReadFile(file, data + length, size - length, &read);
-            length += read;
-        }
-        if (file != NULL)
-        {
-            fsCloseFile(file);
-        }
-    }
-    mutex_unlock(MUTEX_JSON_STORE);
-    osFreeMem(path);
-
-    if (!exists)
-    {
-        return writeApiStatusText(connection, 404, "Not found");
-    }
-    if (error != NO_ERROR)
-    {
-        osFreeMem(data);
-        return writeApiStatusText(connection, 500, "Could not read the document");
-    }
-    data[length] = '\0';
-    httpPrepareHeader(connection, "application/json; charset=utf-8", length);
-    return httpWriteResponse(connection, data, length, true);
-}
-
-error_t handleApiJsonStoreSet(HttpConnection *connection, const char_t *uri, const char_t *queryString, client_ctx_t *client_ctx)
-{
-    (void)queryString;
-    (void)client_ctx;
-
-    char message[256];
-    cJSON *json = NULL;
-    if (parseJsonRequestBody(connection, &json, message, sizeof(message)) != NO_ERROR)
-    {
-        return writeApiStatusText(connection, 400, message);
-    }
-
-    char *path = getJsonStorePath(uri);
-    if (path == NULL)
-    {
-        cJSON_Delete(json);
-        return writeApiStatusText(connection, 400, "Invalid name");
-    }
-
-    error_t error = NO_ERROR;
-    bool remove = cJSON_IsNull(json);
-    char *data = cJSON_PrintUnformatted(json);
-    char *dir = custom_asprintf("%s%c%s", settings_get_string("internal.configdirfull"), PATH_SEPARATOR, JSON_STORE_DIR);
-    cJSON_Delete(json);
-
-    mutex_lock(MUTEX_JSON_STORE);
-    if (remove)
-    {
-        error = fsFileExists(path) ? fsDeleteFile(path) : NO_ERROR;
-    }
-    else if (data == NULL)
-    {
-        error = ERROR_OUT_OF_MEMORY;
-    }
-    else
-    {
-        if (!fsDirExists(dir))
-        {
-            error = fsCreateDir(dir);
-        }
-        if (error == NO_ERROR)
-        {
-            /* the old document stays until the new one is complete */
-            error = fsReplaceFile(path, data, osStrlen(data));
-        }
-    }
-    mutex_unlock(MUTEX_JSON_STORE);
-
-    if (error != NO_ERROR)
-    {
-        TRACE_ERROR("Could not save %s, error %s\r\n", path, error2text(error));
-    }
-    osFreeMem(dir);
-    osFreeMem(path);
-    osFreeMem(data);
-
-    return (error == NO_ERROR) ? writeApiStatusText(connection, 200, "OK") : writeApiStatusText(connection, 500, "Could not save the document");
 }
 
 static error_t tap_api_reply(HttpConnection *connection, uint_t statusCode, cJSON *json)
@@ -7064,7 +6972,7 @@ error_t handleApiTafSplit(HttpConnection *connection, const char_t *uri, const c
     tap.files = osAllocMem(chapters * sizeof(tap_file_t));
     osMemset(tap.files, 0, chapters * sizeof(tap_file_t));
 
-    uint32_t chapter_audio_id = (uint32_t)(time(NULL) - TEDDY_BENCH_AUDIO_ID_DEDUCT);
+    uint32_t chapter_audio_id = toniefile_new_audio_ids((uint32_t)chapters);
     for (size_t i = 0; i < chapters && error == NO_ERROR; i++)
     {
         char given[256];
@@ -7177,4 +7085,144 @@ error_t handleApiTafSplit(HttpConnection *connection, const char_t *uri, const c
     osFreeMem(post_data);
     osFreeMem(tafPath);
     return tap_api_reply(connection, statusCode, json);
+}
+
+#define API_JSON_STORE_PATH "/api/jsonStore/"
+#define JSON_STORE_DIR "jsonStore"
+#define JSON_STORE_NAME_MAX 64
+
+/* File of the document named in the URL, NULL if the name is not allowed. Only letters, digits, '-', '_' and '.'
+   (not as the first one), so a name never leads out of the directory. */
+static char *getJsonStorePath(const char_t *uri)
+{
+    const char *name = &uri[osStrlen(API_JSON_STORE_PATH)];
+    size_t length = osStrlen(name);
+
+    if (length == 0 || length > JSON_STORE_NAME_MAX || name[0] == '.')
+    {
+        return NULL;
+    }
+    for (size_t i = 0; i < length; i++)
+    {
+        if (!isalnum((unsigned char)name[i]) && osStrchr("-_.", name[i]) == NULL)
+        {
+            return NULL;
+        }
+    }
+    return custom_asprintf("%s%c%s%c%s.json", settings_get_string("internal.configdirfull"), PATH_SEPARATOR, JSON_STORE_DIR, PATH_SEPARATOR, name);
+}
+
+error_t handleApiJsonStoreGet(HttpConnection *connection, const char_t *uri, const char_t *queryString, client_ctx_t *client_ctx)
+{
+    (void)queryString;
+    (void)client_ctx;
+
+    char *path = getJsonStorePath(uri);
+    if (path == NULL)
+    {
+        return writeApiStatusText(connection, 400, "Invalid name");
+    }
+
+    char *data = NULL;
+    size_t length = 0;
+    uint32_t size = 0;
+    error_t error = NO_ERROR;
+
+    mutex_lock(MUTEX_JSON_STORE);
+    bool exists = fsFileExists(path);
+    if (exists)
+    {
+        FsFile *file = NULL;
+        error = fsGetFileSize(path, &size);
+        if (error == NO_ERROR)
+        {
+            data = osAllocMem(size + 1);
+            file = fsOpenFile(path, FS_FILE_MODE_READ);
+            error = (data != NULL && file != NULL) ? NO_ERROR : ERROR_FAILURE;
+        }
+        while (error == NO_ERROR && length < size)
+        {
+            size_t read = 0;
+            error = fsReadFile(file, data + length, size - length, &read);
+            length += read;
+        }
+        if (file != NULL)
+        {
+            fsCloseFile(file);
+        }
+    }
+    mutex_unlock(MUTEX_JSON_STORE);
+    osFreeMem(path);
+
+    if (!exists)
+    {
+        return writeApiStatusText(connection, 404, "Not found");
+    }
+    if (error != NO_ERROR)
+    {
+        osFreeMem(data);
+        return writeApiStatusText(connection, 500, "Could not read the document");
+    }
+    data[length] = '\0';
+    httpPrepareHeader(connection, "application/json; charset=utf-8", length);
+    return httpWriteResponse(connection, data, length, true);
+}
+
+error_t handleApiJsonStoreSet(HttpConnection *connection, const char_t *uri, const char_t *queryString, client_ctx_t *client_ctx)
+{
+    (void)queryString;
+    (void)client_ctx;
+
+    char message[256];
+    cJSON *json = NULL;
+    if (parseJsonRequestBody(connection, &json, message, sizeof(message)) != NO_ERROR)
+    {
+        return writeApiStatusText(connection, 400, message);
+    }
+
+    char *path = getJsonStorePath(uri);
+    if (path == NULL)
+    {
+        cJSON_Delete(json);
+        return writeApiStatusText(connection, 400, "Invalid name");
+    }
+
+    error_t error = NO_ERROR;
+    bool remove = cJSON_IsNull(json);
+    char *data = cJSON_PrintUnformatted(json);
+    char *dir = custom_asprintf("%s%c%s", settings_get_string("internal.configdirfull"), PATH_SEPARATOR, JSON_STORE_DIR);
+    cJSON_Delete(json);
+
+    mutex_lock(MUTEX_JSON_STORE);
+    if (remove)
+    {
+        error = fsFileExists(path) ? fsDeleteFile(path) : NO_ERROR;
+    }
+    else if (data == NULL)
+    {
+        error = ERROR_OUT_OF_MEMORY;
+    }
+    else
+    {
+        if (!fsDirExists(dir))
+        {
+            error = fsCreateDir(dir);
+        }
+        if (error == NO_ERROR)
+        {
+            /* the old document stays until the new one is complete */
+            error = fsReplaceFile(path, data, osStrlen(data));
+        }
+    }
+    mutex_unlock(MUTEX_JSON_STORE);
+
+    if (error != NO_ERROR)
+    {
+        TRACE_ERROR("Could not save %s, error %s\r\n", path, error2text(error));
+    }
+    osFreeMem(dir);
+    osFreeMem(path);
+    osFreeMem(data);
+
+    return (error == NO_ERROR) ? writeApiStatusText(connection, 200, "OK") : writeApiStatusText(connection, 500, "Could not save the document");
 }

@@ -5,11 +5,11 @@
 #include "settings.h"
 
 #define TAP_TYPE_TAP "tap"
+/* the TAF a playlist builds next to itself is named after it: "<name>.tap" -> "<name>.tap.taf" */
+#define TAP_BUILT_SUFFIX ".taf"
 #define TAP_TYPE_RANDOM "random"
 /* Bytes of a TAF's SHA1 that name a random pool's pick in its V3 chapter names. */
 #define TAP_RANDOM_SHA1_PREFIX 4
-/* the TAF a playlist builds next to itself is named after it: "<name>.tap" -> "<name>.tap.taf" */
-#define TAP_BUILT_SUFFIX ".taf"
 
 typedef struct
 {

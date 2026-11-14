@@ -83,4 +83,5 @@ jobs:
       primary_image: true
       error_platforms: "[]"
       noasan_fallback_platforms: '["linux/arm64/v8"]'
+      dry_run: ${{ inputs.dry_run == true }}
       tcw_commit_hash: ${{ inputs.tcw_commit_hash }}

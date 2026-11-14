@@ -214,6 +214,7 @@ request_type_t request_paths[] = {
     {REQ_POST, "/api/cfw/firmware/githubDownload", SERTY_WEB, &handleApiCfwFirmwareGithubDownload},
     {REQ_POST, "/api/cfw/firmware/github", SERTY_WEB, &handleApiCfwFirmwareGithub},
     {REQ_GET, "/api/cfw/firmware/package", SERTY_WEB, &handleApiCfwFirmwarePackage},
+    {REQ_GET, "/api/cfw/firmware/esp32Image", SERTY_WEB, &handleApiCfwFirmwareEsp32Image},
     {REQ_GET, "/api/cfw/firmware", SERTY_WEB, &handleApiCfwFirmwareList},
     {REQ_POST, "/api/cfw/deliver", SERTY_WEB, &handleApiCfwDeliver},
     {REQ_POST, "/api/assignUnknown", SERTY_WEB, &handleApiAssignUnknown},
@@ -450,8 +451,10 @@ error_t httpServerRequestCallback(HttpConnection *connection, const char_t *uri,
             }
             client_ctx->state = get_toniebox_state_id(client_ctx->settings->internal.overlayNumber);
 
+            /* only a box that is let in may tell its firmware and hardware */
+            bool accepted = connection->private.authenticated || !client_ctx->settings->core.boxCertAuth;
             char *ua = connection->request.userAgent;
-            if (ua != NULL && osStrlen(ua) > 3)
+            if (accepted && ua != NULL && osStrlen(ua) > 3)
             {
                 settings_internal_toniebox_firmware_t *firmware_info = &client_ctx->settings->internal.toniebox_firmware;
 
@@ -609,18 +612,18 @@ error_t httpServerRequestCallback(HttpConnection *connection, const char_t *uri,
     {
         bool handled = false;
 
-        bool protectedBoxApi = httpExtIsHttps(connection) && connection->private.api_access_only && client_ctx->settings->core.boxCertAuth;
-        if (protectedBoxApi && !connection->private.authenticated)
         if (!connection->private.api_access_only && web_auth_gate(connection, uri, &error))
         {
             break;
         }
 
-        checkSecMitHandlers(connection, uri, connection->request.queryString, client_ctx);
-        /* the lock keeps an unprotected teddyCloud from being used publicly; with the web login
-         * it would only let anyone lock out the owners until a restart (the warning stays) */
-        if (isSecMitIncident(connection) && get_settings()->security_mit.lockAccess && !web_auth_requires_login())
+        bool protectedBoxApi = httpExtIsHttps(connection) && connection->private.api_access_only && client_ctx->settings->core.boxCertAuth;
+        if (protectedBoxApi && !connection->private.authenticated)
         {
+            char peer[48];
+            ipAddrToString(&connection->socket->remoteIpAddr, peer);
+            /* fixed format for fail2ban, see contrib/fail2ban */
+            TRACE_WARNING("Box port: client certificate refused from %s\r\n", peer);
             // A public box-API probe must not be able to lock out enrolled boxes.
             error = httpServerUriUnauthorizedCallback(connection, uri);
             break;
@@ -631,7 +634,9 @@ error_t httpServerRequestCallback(HttpConnection *connection, const char_t *uri,
         if (!protectedBoxApi || get_settings()->security_mit.hardLock)
         {
             checkSecMitHandlers(connection, uri, connection->request.queryString, client_ctx);
-            if (isSecMitIncident(connection) && get_settings()->security_mit.lockAccess)
+            /* the lock keeps an unprotected teddyCloud from being used publicly; with the web login
+             * it would only let anyone lock out the owners until a restart (the warning stays) */
+            if (isSecMitIncident(connection) && get_settings()->security_mit.lockAccess && !web_auth_requires_login())
             {
                 error = handleSecMitLock(connection, uri, connection->request.queryString, client_ctx);
                 break;
@@ -697,8 +702,8 @@ error_t httpServerRequestCallback(HttpConnection *connection, const char_t *uri,
                 }
             }
 
-            /* web2 keeps its routes in the fragment (#/...), so only its folder itself needs its index */
-            if (!strcmp(uri, "/web/v2") || !strcmp(uri, "/web/v2/"))
+            /* web2 keeps its routes in the fragment (#/...): its folder and any other path in it without a file get its index */
+            if (!strcmp(uri, "/web/v2") || (!strncmp(uri, "/web/v2/", 8) && !strchr(uri, '.')))
             {
                 uri = "/web/v2/index.html";
             }
@@ -1070,13 +1075,13 @@ error_t httpServerTlsInitCallback(HttpConnection *connection, TlsContext *tlsCon
 error_t httpServerBoxTlsInitCallback(HttpConnection *connection, TlsContext *tlsContext)
 {
     settings_t *settings = get_settings(); // Overlay is currently unknown and settings in the context empty
+    connection->private.newConnection = true;
     /* The context is from the connection that had this slot before. Until the
        first request tells which box this is, it must not count as that one. */
     mutex_lock(MUTEX_CLIENT_CTX);
     osMemset(&connection->private.client_ctx, 0x00, sizeof(client_ctx_t));
     connection->private.authenticated = false;
     mutex_unlock(MUTEX_CLIENT_CTX);
-    connection->private.newConnection = true;
     TlsClientAuthMode authMode = TLS_CLIENT_AUTH_OPTIONAL;
     error_t error = httpServerConfigureTls(tlsContext, authMode);
 
@@ -1367,8 +1372,8 @@ void server_init(bool test)
         }
     }
     mqtt_server_deinit();
-    tonies_waitForUpdate();
     cfw_deinit();
+    tonies_waitForUpdate();
     tonies_deinit();
     cache_deinit();
     tap_deinit();

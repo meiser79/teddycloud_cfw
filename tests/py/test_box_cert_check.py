@@ -320,3 +320,20 @@ def test_global_setting_right_after_a_save_is_kept(tmp_path):
         api("POST", "/api/settings/set/core.boxCertAuth", before)
         box.close()
         impostor.close()
+
+
+def test_refused_certificate_changes_nothing_of_the_box(tmp_path):
+    (tmp_path / "real").mkdir()
+    (tmp_path / "fake").mkdir()
+    real = box_with_own_cert(tmp_path / "real", "deadbeef0020")
+    fake = box_with_own_cert(tmp_path / "fake", "deadbeef0020")
+    real.user_agent, fake.user_agent = "TB/1000 SP/1 HW/1", "TB/2000 SP/1 HW/1"
+    firmware = lambda: api("GET", f"/api/settings/get/internal.toniebox_firmware.uaVersionFirmware?overlay={overlay(real)}")[1]
+    try:
+        assert real.request("GET", "/v1/time")[0] == 200
+        assert firmware() == "1000"
+        assert fake.request("GET", "/v1/time")[0] == 401
+        assert firmware() == "1000"
+    finally:
+        real.close()
+        fake.close()
