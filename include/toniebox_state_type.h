@@ -54,6 +54,7 @@ typedef struct
     uint32_t audio_id;
     bool custom;
     bool placed; /* on the box right now; uid and valid still tell the last one after it was removed */
+    bool stream; /* plays the hidden tonie of a URL (cfw_is_stream_ruid) */
 } toniebox_state_tag_t;
 
 typedef struct
