@@ -28,7 +28,7 @@ def request(method, path, body=None, headers=None):
 
 
 def login():
-    status, payload = request("POST", "/api/auth/login", json.dumps({"username": USER, "password": PASSWORD}),
+    status, payload = request("POST", "/api/auth/login", json.dumps({"username": USER, "password": PASSWORD, "wantToken": True}),
                               {"Content-Type": "application/json"})
     assert status == 200, status
     return {"Authorization": f"Bearer {json.loads(payload)['token']}"}

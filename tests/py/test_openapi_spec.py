@@ -110,7 +110,8 @@ class OpenApiSpec(unittest.TestCase):
         server = {(method, path + "{name}" if path.endswith("/") else path) for method, path in server}
 
         spec = {(method.upper(), path) for path, item in SPEC["paths"].items() for method in item}
-        self.assertEqual(spec, server)
+        # the routes of the custom firmware and of the users are not described there
+        self.assertEqual(spec - server, set())
 
     @unittest.skipUnless(SANDBOX, "needs the sandbox from tests/py/with_server.sh")
     def test_get_routes_answer_as_described(self):

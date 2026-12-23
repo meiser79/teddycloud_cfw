@@ -16,15 +16,12 @@ class DeleteMessage(Base):
         folder = LIBRARY / "__delete_me"
         folder.mkdir(exist_ok=True)
         (folder / "file.txt").write_text("x")
-        # the web UI deletes directories with fileDelete
-        for api in ("/api/fileDelete", "/api/dirDelete"):
-            with self.subTest(api=api):
-                status, text = request("POST", f"{api}?special=library", "/__delete_me")
-                self.assertEqual(status, 500)
-                self.assertIn("Directory not empty", text)
+        status, text = request("POST", "/api/dirDelete?special=library", "/__delete_me")
+        self.assertEqual(status, 500)
+        self.assertIn("Directory not empty", text)
         self.assertTrue((folder / "file.txt").exists())
 
-        (folder / "file.txt").unlink()
+        # the web UI deletes directories with fileDelete, here with what is in them
         self.assertEqual(request("POST", "/api/fileDelete?special=library", "/__delete_me"), (200, "OK"))
         self.assertFalse(folder.exists())
 
