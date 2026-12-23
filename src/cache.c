@@ -174,14 +174,8 @@ static cache_entry_t *cache_find_by_url(const char *url)
     return NULL;
 }
 
-cache_entry_t *cache_add(const char *url)
+static cache_entry_t *cache_add_url(const char *url)
 {
-    /* a picture of this server (e.g. /custom_img/...) needs no copy and cannot be downloaded */
-    if (osStrncasecmp(url, "http://", 7) != 0 && osStrncasecmp(url, "https://", 8) != 0)
-    {
-        return NULL;
-    }
-
     const char *cachePath = get_settings()->internal.cachedirfull;
 
     if (cachePath == NULL || !fsDirExists(cachePath))
@@ -247,6 +241,25 @@ cache_entry_t *cache_add(const char *url)
     return entry;
 }
 
+cache_entry_t *cache_add(const char *url)
+{
+    /* a picture of this server (e.g. /custom_img/...) needs no copy and cannot be downloaded */
+    if (osStrncasecmp(url, "http://", 7) != 0 && osStrncasecmp(url, "https://", 8) != 0)
+    {
+        return NULL;
+    }
+    return cache_add_url(url);
+}
+
+cache_entry_t *cache_add_custom(const char *path)
+{
+    if (osStrncmp(path + (path[0] == '/'), "custom_img/", 11) != 0)
+    {
+        return NULL;
+    }
+    return cache_add_url(path);
+}
+
 void cache_deinit(void)
 {
     /* The cache list lives for the whole process; free it on shutdown so the
@@ -271,6 +284,11 @@ bool cache_fetch_entry(cache_entry_t *entry)
     if (entry->exists && fsFileExists(entry->file_path))
     {
         return true;
+    }
+
+    if (osStrncasecmp(entry->original_url, "http", 4) != 0)
+    {
+        return false; /* a custom picture, see cache_add_custom */
     }
 
     error_t err = web_download(entry->original_url, entry->file_path, &entry->statusCode);

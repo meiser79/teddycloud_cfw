@@ -1,4 +1,5 @@
 #include "toniebox_state.h"
+#include "cache.h"
 #include "cfw.h"
 #include "stream_ram.h"
 #include "settings.h"
@@ -41,7 +42,9 @@ void tbs_box_removed(uint8_t overlay_id)
 
 void tbs_content(client_ctx_t *client_ctx, const char *title, const char *picture)
 {
-    char *url = absolute_url(picture);
+    /* a custom picture by its cache name, which needs no login */
+    cache_entry_t *cache = settings_get_bool("tonie_json.cache_images") ? cache_add_custom(picture) : NULL;
+    char *url = absolute_url(cache != NULL ? cache->cached_url : picture);
     mqtt_sendBoxEvent("ContentTitle", title, client_ctx);
     mqtt_sendBoxEvent("ContentPicture", url, client_ctx);
     osFreeMem(url);

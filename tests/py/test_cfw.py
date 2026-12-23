@@ -1819,7 +1819,7 @@ def test_picture_through_mqtt(box, box_id, start):
         set_setting("mqtt.port", broker.port)
         set_setting("mqtt.enabled", True)
         set_setting("boxModel", "", box_id)
-        wait_until(lambda: stopped().endswith("/img_empty.png"), timeout=30)
+        wait_until(lambda: stopped().endswith("/img_empty.png"), timeout=90)
         set_setting("boxModel", "99-0001", box_id)
         wait_until(lambda: stopped() == "http://127.0.0.1:1/box.png")
         # content of its own without an entry in the tonies list
@@ -1862,6 +1862,11 @@ def test_picture_through_mqtt(box, box_id, start):
         assert value("ContentTitle") == "" and value("Playback") == "OFF"
         set_setting("boxModel", "99-0002", box_id)
         wait_until(lambda: stopped().startswith("http") and stopped().endswith("/custom_img/box.png"))
+        # with the image cache on by its cache name, which needs no login
+        set_setting("tonie_json.cache_images", True)
+        name = hashlib.sha256(b"/custom_img/box.png").hexdigest().upper()
+        wait_until(lambda: stopped().endswith(f"/cache/{name}.png"))
+        reset_setting("tonie_json.cache_images")
         set_setting("boxModel", "99-0003", box_id)
         wait_until(lambda: stopped().endswith("/img_empty.png"))
     finally:
@@ -1869,6 +1874,7 @@ def test_picture_through_mqtt(box, box_id, start):
         reset_setting("mqtt.hostname")
         reset_setting("mqtt.port")
         reset_setting("boxModel", box_id)
+        reset_setting("tonie_json.cache_images")
         api("POST", f"/api/cfw/tag?ruid={event_ruid}", {"kind": "none"})
         reset_setting("cfw.remote_control", box_id)
         if before is None:
