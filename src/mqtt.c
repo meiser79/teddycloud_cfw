@@ -58,7 +58,9 @@ typedef struct
     bool retain;
 } mqtt_tx_buffer;
 
-#define MQTT_TX_BUFFERS 1024
+/* room for the settings of the server and for the entities and states of MQTT_BOX_INSTANCES boxes: all are sent
+   after connecting, and a queue that is full then ends the connection, again and again */
+#define MQTT_TX_BUFFERS 4096
 mqtt_tx_buffer mqtt_tx_buffers[MQTT_TX_BUFFERS];
 /* The queue as taken over by mqtt_thread for sending; only that thread uses it,
    and it owns the topic and payload strings until they are sent. */
