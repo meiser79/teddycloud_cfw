@@ -233,6 +233,7 @@ static cache_entry_t *cache_add_url(const char *url)
     entry->file_path = custom_asprintf("%s%c%s.%s", cachePath, PATH_SEPARATOR, sha256_calc_str, extension);
     entry->cached_url = custom_asprintf("/cache/%s.%s", sha256_calc_str, extension);
     entry->exists = fsFileExists(entry->file_path);
+    entry->statusCode = 0;
 
     cache_entry_add(entry);
 
