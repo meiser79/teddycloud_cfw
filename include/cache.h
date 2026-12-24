@@ -70,6 +70,14 @@ cache_entry_t *cache_add(const char *url);
 cache_entry_t *cache_add_custom(const char *path);
 
 /**
+ * @brief Finds the cache entry of a URL, without fetching its file.
+ *
+ * @param url The URL to look up.
+ * @return Pointer to the cache entry, or NULL if there is none.
+ */
+cache_entry_t *cache_find_by_url(const char *url);
+
+/**
  * @brief Fetches the file for the given cache entry.
  *
  * @param entry Pointer to the cache entry.

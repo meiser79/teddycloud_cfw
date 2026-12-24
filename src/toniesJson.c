@@ -81,7 +81,8 @@ char *tonieboxes_picture(const char *model)
             cJSON *img_src = cJSON_GetObjectItemCaseSensitive(boxJson, "img_src");
             if (cJSON_IsString(id) && !osStrcmp(id->valuestring, model) && cJSON_IsString(img_src) && osStrlen(img_src->valuestring) > 0)
             {
-                cache_entry_t *cache = settings_get_bool("tonie_json.cache_images") ? cache_fetch_by_url(img_src->valuestring) : NULL;
+                /* only its name: a download would hold up the log connection of the box, /cache/ fetches it when asked for */
+                cache_entry_t *cache = settings_get_bool("tonie_json.cache_images") ? cache_find_by_url(img_src->valuestring) : NULL;
                 picture = strdup(cache != NULL ? cache->cached_url : img_src->valuestring);
                 break;
             }

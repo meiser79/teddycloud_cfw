@@ -1798,9 +1798,23 @@ def test_goodbye_takes_the_box_offline_at_once(box, box_id, start):
 def test_picture_through_mqtt(box, box_id, start):
     # the box's own picture while nothing plays; without a model the empty one; a stream has a name and a picture
     config = Path(SANDBOX) / "config" / "tonieboxes.custom.json"
-    before = config.read_bytes() if config.exists() else None
+    official = config.with_name("tonieboxes.json")
+    before = {file: file.read_bytes() if file.exists() else None for file in (config, official)}
     broker = MqttBroker()
     event_ruid = "0A0B0C0D500304E0"
+    fetched = []
+
+    class Pictures(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            fetched.append(self.path)
+            self.send_error(404)
+
+        def log_message(self, *args):
+            pass
+
+    pictures = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Pictures)
+    threading.Thread(target=pictures.serve_forever, daemon=True).start()
+    web_picture = f"http://127.0.0.1:{pictures.server_port}/web.png"
 
     def value(name):
         return next((broker.value(t) for t in list(broker.published) if t.endswith("/" + name)), None) or ""
@@ -1815,6 +1829,7 @@ def test_picture_through_mqtt(box, box_id, start):
     try:
         config.write_text(json.dumps([{"id": "99-0001", "name": "Test", "img_src": "http://127.0.0.1:1/box.png"},
                                       {"id": "99-0002", "name": "Local", "img_src": "/custom_img/box.png"}]))
+        official.write_text(json.dumps([{"id": "99-0004", "name": "Web", "img_src": web_picture}]))
         set_setting("mqtt.hostname", "127.0.0.1")
         set_setting("mqtt.port", broker.port)
         set_setting("mqtt.enabled", True)
@@ -1866,6 +1881,15 @@ def test_picture_through_mqtt(box, box_id, start):
         set_setting("tonie_json.cache_images", True)
         name = hashlib.sha256(b"/custom_img/box.png").hexdigest().upper()
         wait_until(lambda: stopped().endswith(f"/cache/{name}.png"))
+        # a picture of the official list by its cache name too, without a download that holds up the box
+        assert api("GET", "/api/tonieboxesJson")[0] == 200  # adds its pictures to the cache
+        set_setting("core.allowPrivateFetch", True)
+        set_setting("boxModel", "99-0004", box_id)
+        name = hashlib.sha256(web_picture.encode()).hexdigest().upper()
+        wait_until(lambda: stopped().endswith(f"/cache/{name}.png"))
+        assert not fetched
+        api("GET", f"/cache/{name}.png")
+        assert fetched
         reset_setting("tonie_json.cache_images")
         set_setting("boxModel", "99-0003", box_id)
         wait_until(lambda: stopped().endswith("/img_empty.png"))
@@ -1875,10 +1899,14 @@ def test_picture_through_mqtt(box, box_id, start):
         reset_setting("mqtt.port")
         reset_setting("boxModel", box_id)
         reset_setting("tonie_json.cache_images")
+        reset_setting("core.allowPrivateFetch")
         api("POST", f"/api/cfw/tag?ruid={event_ruid}", {"kind": "none"})
         reset_setting("cfw.remote_control", box_id)
-        if before is None:
-            config.unlink()
-        else:
-            config.write_bytes(before)
+        for file, content in before.items():
+            if content is None:
+                file.unlink(missing_ok=True)
+            else:
+                file.write_bytes(content)
         broker.close()
+        pictures.shutdown()
+        pictures.server_close()

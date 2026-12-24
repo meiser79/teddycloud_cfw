@@ -148,8 +148,7 @@ void cache_entry_add(cache_entry_t *entry)
     TRACE_DEBUG("Finished adding cache entry with hash: %08X\r\n", entry->hash);
 }
 
-/* the entry of an URL, without fetching its file */
-static cache_entry_t *cache_find_by_url(const char *url)
+cache_entry_t *cache_find_by_url(const char *url)
 {
     if (url == NULL)
     {
